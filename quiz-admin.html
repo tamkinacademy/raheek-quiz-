@@ -112,6 +112,13 @@ tr.right td{background:#eaf7ee}
         <div class="tblw"><table id="entTbl"></table></div>
         <button class="btn alt" id="csvBtn">CSV ডাউনলোড</button>
       </div>
+      <div class="card" id="addBox" hidden>
+        <h2>ফেসবুকের অংশগ্রহণকারী যোগ করুন</h2>
+        <p class="mut">পেজের কমেন্টে যারা উত্তর দিয়েছে, তাদের এখানে যোগ করুন। প্রতি লাইনে একজন: <b>নাম, নম্বর, উত্তর (১ থেকে ৪)</b>। যেমন:<br>রহিম উদ্দিন, 01712345678, 2<br>ফাতেমা, ০১৮১২৩৪৫৬৭৮, ১<br>নম্বর না থাকলে শুধু নাম আর উত্তর: করিম, 3</p>
+        <textarea id="addTxt" rows="7" placeholder="রহিম উদ্দিন, 01712345678, 2"></textarea>
+        <button class="btn" id="addBtn">যোগ করুন</button>
+        <div id="addRes" class="mut" style="margin-top:8px"></div>
+      </div>
       <div class="card" id="drawBox" hidden>
         <h2>বিজয়ী ড্র</h2>
         <p class="mut" id="drawNote"></p>
@@ -171,7 +178,20 @@ let quizzes = {}, editId = null;
 let curQuiz = null, curCorrect = null, curEntries = [], drawn = [];
 function toast(t){const m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3000)}
 const tm = t => { try{ return t && t.toDate ? t.toDate().toLocaleString("bn-BD") : ""; }catch(e){ return ""; } };
-const mask = p => p.slice(0,3) + "****" + p.slice(-3);
+const mask = p => p ? p.slice(0,3) + "****" + p.slice(-3) : "";
+const BNUM = "০১২৩৪৫৬৭৮৯";
+const toEn = s => String(s).replace(/[০-৯]/g, d => BNUM.indexOf(d));
+function parseLine(l){
+  l = toEn(l).trim(); if(!l) return null;
+  const pm = l.match(/(?:\+?88)?(01\d{9})/), phone = pm ? pm[1] : "";
+  let rest = pm ? l.replace(pm[0], " ") : l;
+  const am = rest.match(/(?:^|[\s,;:|-])([1-4])\s*$/);
+  if(!am) return {err:"শেষে উত্তরের নম্বর (১–৪) নেই"};
+  rest = rest.slice(0, am.index);
+  const name = rest.replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
+  if(name.length < 2) return {err:"নাম নেই"};
+  return {name, phone, choice:Number(am[1]) - 1};
+}
 
 // ---------- লগইন ----------
 $("loginBtn").onclick = async () => {
@@ -265,10 +285,10 @@ async function loadEntries(){
   const snap = await getDocs(query(collection(db,"rq_entries"), where("quizId","==",id)));
   curEntries = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((x,y) => (x.createdAt?.toDate?.() ?? 0) - (y.createdAt?.toDate?.() ?? 0));
   const good = curEntries.filter(x => x.choice === curCorrect);
-  $("entBox").hidden = false; $("drawBox").hidden = false;
+  $("entBox").hidden = false; $("drawBox").hidden = false; $("addBox").hidden = !!curQuiz.resulted;
   $("entSum").textContent = `মোট অংশগ্রহণ: ${curEntries.length} জন · সঠিক উত্তর: ${good.length} জন` + (curCorrect === null ? " (সঠিক উত্তর সেট করা নেই)" : "");
-  $("entTbl").innerHTML = `<tr><th>#</th><th>নাম</th><th>ফোন</th><th>উত্তর</th><th>সঠিক?</th><th>সময়</th></tr>` +
-    curEntries.map((x,i) => `<tr class="${x.choice === curCorrect ? "right" : ""}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc((curQuiz.options || [])[x.choice] ?? "")}</td><td>${x.choice === curCorrect ? "✔" : "✘"}</td><td>${tm(x.createdAt)}</td></tr>`).join("");
+  $("entTbl").innerHTML = `<tr><th>#</th><th>নাম</th><th>ফোন</th><th>উত্তর</th><th>সঠিক?</th><th>উৎস</th><th>সময়</th><th></th></tr>` +
+    curEntries.map((x,i) => `<tr class="${x.choice === curCorrect ? "right" : ""}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.phone || "—")}</td><td>${esc((curQuiz.options || [])[x.choice] ?? "")}</td><td>${x.choice === curCorrect ? "✔" : "✘"}</td><td>${x.source === "facebook" ? "ফেসবুক" : "ওয়েবসাইট"}</td><td>${tm(x.createdAt)}</td><td><button class="btn red sm" data-de="${x.id}">✕</button></td></tr>`).join("");
   $("drawN").value = curQuiz.winnersCount || 1;
   $("roll").textContent = ""; $("drawRes").innerHTML = ""; $("pubBtn").hidden = true;
   $("drawNote").textContent = `ড্র হবে শুধু সঠিক উত্তরদাতাদের (${good.length} জন) মধ্য থেকে, সম্পূর্ণ র‍্যান্ডমভাবে।`;
@@ -279,11 +299,42 @@ async function loadEntries(){
   }else{ $("drawBtn").hidden = false; $("pubDone").textContent = ""; }
 }
 $("csvBtn").onclick = () => {
-  const rows = [["নাম","ফোন","উত্তর","সঠিক","সময়"], ...curEntries.map(x => [x.name, x.phone, (curQuiz.options || [])[x.choice] ?? "", x.choice === curCorrect ? "হ্যাঁ" : "না", tm(x.createdAt)])];
+  const rows = [["নাম","ফোন","উত্তর","সঠিক","উৎস","সময়"], ...curEntries.map(x => [x.name, x.phone || "", (curQuiz.options || [])[x.choice] ?? "", x.choice === curCorrect ? "হ্যাঁ" : "না", x.source === "facebook" ? "ফেসবুক" : "ওয়েবসাইট", tm(x.createdAt)])];
   const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
   a.download = "entries-" + curQuiz.id + ".csv"; a.click();
+};
+
+// ---------- ফেসবুকের অংশগ্রহণকারী যোগ / মোছা ----------
+$("addBtn").onclick = async () => {
+  if(!curQuiz) return;
+  const lines = $("addTxt").value.split("\n").map(s => s.trim()).filter(Boolean);
+  if(!lines.length){ toast("আগে তালিকা লিখুন"); return; }
+  $("addBtn").disabled = true;
+  let ok = 0, dup = 0, i = 0; const bad = [], seen = new Set();
+  try{
+    for(const l of lines){
+      const p = parseLine(l);
+      if(!p || p.err){ bad.push(l + " (" + (p ? p.err : "ভুল") + ")"); continue; }
+      let id;
+      if(p.phone){
+        id = curQuiz.id + "_" + p.phone;
+        if(seen.has(id)){ dup++; continue; } seen.add(id);
+        const ex = await getDoc(doc(db,"rq_entries",id)); if(ex.exists()){ dup++; continue; }
+      }else id = curQuiz.id + "_fb" + Date.now() + "_" + (i++);
+      await setDoc(doc(db,"rq_entries",id), {quizId:curQuiz.id, name:p.name, phone:p.phone, choice:p.choice, source:"facebook", createdAt:serverTimestamp()});
+      ok++;
+    }
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+  $("addRes").innerHTML = `যোগ হয়েছে: <b>${ok}</b> জন · আগেই ছিল: ${dup} জন` + (bad.length ? `<br>বাদ পড়েছে (ফরম্যাট ভুল):<br>` + bad.map(esc).join("<br>") : "");
+  if(ok) $("addTxt").value = "";
+  $("addBtn").disabled = false;
+  if(ok) await loadEntries();
+};
+$("entTbl").onclick = async e => {
+  const id = e.target.dataset.de;
+  if(id && confirm("এই অংশগ্রহণকারীকে মুছবেন?")){ await deleteDoc(doc(db,"rq_entries",id)); toast("মুছে ফেলা হয়েছে"); loadEntries(); }
 };
 
 // ---------- ড্র ----------
