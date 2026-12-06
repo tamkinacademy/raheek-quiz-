@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>রাহীক অর্গানিকস – কুইজ অ্যাডমিন</title>
+<style>
+:root{--g:#7a5a14;--g2:#b98b2e;--gold:#f3d98b;--bg:#faf6ea;--line:#e4d9b8;--ink:#2a2110;--mut:#7a6d4d;--red:#b3261e;--ok:#1f7a3f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{background:#1a1205;color:var(--gold);border-bottom:4px solid var(--g2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{font-size:18px}
+nav{display:flex;gap:6px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fff}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+nav button.on{background:#1a1205;color:var(--gold);border-color:#1a1205}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:19px;color:var(--g)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d3c79f;border-radius:8px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.btn{background:#1a1205;color:var(--gold);border:0;padding:10px 18px;border-radius:8px;font:inherit;cursor:pointer;margin-top:12px}
+.btn.alt{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.sm{padding:5px 11px;margin:0;font-size:14px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item:last-child{border:0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#f5ecd0;color:var(--g);margin-right:4px}
+.tag.on{background:#dff3e4;color:var(--ok)}.tag.off{background:#eee;color:#666}.tag.res{background:#e7e0ff;color:#4b36a8}
+.mut{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+th{background:#f6efd8}
+.tblw{overflow-x:auto}
+tr.right td{background:#eaf7ee}
+#roll{font-size:24px;font-weight:700;color:var(--g);min-height:40px;text-align:center;margin:10px 0}
+.win{background:#fff8dc;border:2px solid var(--g2);border-radius:10px;padding:10px 14px;margin:6px 0;font-size:17px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:90%}
+#login{max-width:360px;margin:12vh auto;padding:0 16px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <h2>অ্যাডমিন লগইন</h2>
+    <label>ইমেইল</label><input id="em" type="email" autocomplete="username">
+    <label>পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn">লগইন করুন</button>
+    <p class="mut" id="loginErr"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header><b>রাহীক অর্গানিকস – কুইজ অ্যাডমিন</b><button class="btn alt sm" id="out">লগআউট</button></header>
+  <nav>
+    <button data-tab="add" class="on">কুইজ যোগ</button>
+    <button data-tab="list">কুইজ তালিকা</button>
+    <button data-tab="ent">অংশগ্রহণকারী ও ড্র</button>
+    <button data-tab="win">বিজয়ী</button>
+    <button data-tab="set">সেটিংস</button>
+  </nav>
+  <main>
+
+    <section id="tab-add" class="card">
+      <h2 id="formTitle">নতুন কুইজ যোগ করুন</h2>
+      <form id="f">
+        <label>শিরোনাম (যেমন: আজকের কুইজ)</label><input id="title" required>
+        <div class="row">
+          <div><label>ক্যাটাগরি</label><select id="cat"><option value="daily">দৈনিক কুইজ</option><option value="weekly">সাপ্তাহিক কুইজ</option><option value="monthly">মাসিক কুইজ</option><option value="other">অন্যান্য প্রতিযোগিতা</option></select></div>
+          <div><label>কতজন বিজয়ী হবে</label><input id="wc" type="number" min="1" value="1"></div>
+        </div>
+        <label>প্রশ্ন</label><textarea id="question" rows="3" required></textarea>
+        <div class="row">
+          <div><label>অপশন ১</label><input id="o1" required></div>
+          <div><label>অপশন ২</label><input id="o2" required></div>
+          <div><label>অপশন ৩</label><input id="o3" required></div>
+          <div><label>অপশন ৪</label><input id="o4" required></div>
+        </div>
+        <label>সঠিক উত্তর (ফলাফল ঘোষণার আগ পর্যন্ত কেউ দেখবে না)</label>
+        <select id="correct"><option value="0">অপশন ১</option><option value="1">অপশন ২</option><option value="2">অপশন ৩</option><option value="3">অপশন ৪</option></select>
+        <div class="row">
+          <div><label>পুরস্কার (যেমন: মোবাইল রিচার্জ ১০০ টাকা)</label><input id="prize"></div>
+          <div><label>ফলাফল কখন (যেমন: আগামীকাল সকাল ১০টায়)</label><input id="resultInfo"></div>
+        </div>
+        <label><input type="checkbox" id="active" checked> চালু (এখন অংশগ্রহণ নেওয়া হবে)</label>
+        <button class="btn" type="submit">সংরক্ষণ করুন</button>
+        <button class="btn alt" type="button" id="cancelEdit" hidden>এডিট বাতিল</button>
+      </form>
+    </section>
+
+    <section id="tab-list" class="card" hidden>
+      <h2>কুইজ তালিকা</h2>
+      <select id="lf"><option value="">সব ক্যাটাগরি</option><option value="daily">দৈনিক</option><option value="weekly">সাপ্তাহিক</option><option value="monthly">মাসিক</option><option value="other">অন্যান্য</option></select>
+      <div id="list"><p class="mut">লোড হচ্ছে…</p></div>
+    </section>
+
+    <section id="tab-ent" hidden>
+      <div class="card">
+        <h2>অংশগ্রহণকারী ও ড্র</h2>
+        <label>কুইজ বেছে নিন</label>
+        <select id="eq"></select>
+        <button class="btn" id="loadEnt">অংশগ্রহণকারী দেখুন</button>
+      </div>
+      <div class="card" id="entBox" hidden>
+        <div id="entSum" class="mut"></div>
+        <div class="tblw"><table id="entTbl"></table></div>
+        <button class="btn alt" id="csvBtn">CSV ডাউনলোড</button>
+      </div>
+      <div class="card" id="drawBox" hidden>
+        <h2>বিজয়ী ড্র</h2>
+        <p class="mut" id="drawNote"></p>
+        <div class="row"><div><label>কতজন বিজয়ী</label><input id="drawN" type="number" min="1" value="1"></div></div>
+        <button class="btn" id="drawBtn">ড্র করুন</button>
+        <div id="roll"></div>
+        <div id="drawRes"></div>
+        <button class="btn ok" id="pubBtn" hidden>বিজয়ী ঘোষণা করুন (সাইটে প্রকাশ হবে)</button>
+        <div id="pubDone" class="mut"></div>
+      </div>
+    </section>
+
+    <section id="tab-win" class="card" hidden>
+      <h2>বিজয়ীদের তালিকা</h2>
+      <div id="wlist"><p class="mut">লোড হচ্ছে…</p></div>
+    </section>
+
+    <section id="tab-set" class="card" hidden>
+      <h2>সাইট সেটিংস</h2>
+      <label>সাইটের নাম</label><input id="s_siteName">
+      <label>নোটিশ বার (ফাঁকা রাখলে দেখাবে না)</label><input id="s_notice">
+      <label>ফেসবুক পেজের লিংক ("পেজ ফলো করুন" বোতাম)</label><input id="s_pageUrl" type="url">
+      <label>হোয়াটসঅ্যাপ নম্বর বা লিংক</label><input id="s_whatsapp">
+      <label>উপরের ব্যানার ছবির লিংক (কভার)</label><input id="s_heroImg" type="url">
+      <label>ব্যানারে ক্লিক করলে যে লিংকে যাবে</label><input id="s_heroLink" type="url">
+      <label>নিয়মাবলি (সাইটে দেখাবে)</label><textarea id="s_rules" rows="5"></textarea>
+      <button class="btn" id="saveSet">সংরক্ষণ করুন</button>
+    </section>
+
+  </main>
+</div>
+<div id="msg" hidden></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== Firebase কনফিগ (সবার পাঠশালার প্রজেক্টেই চলবে) ======
+const firebaseConfig = {
+  apiKey: "AIzaSyAXEM0bVIGQ9PGWBRX1dCupCVjcEpQXwNg",
+  authDomain: "sobarpathshala-b080a.firebaseapp.com",
+  projectId: "sobarpathshala-b080a",
+  storageBucket: "sobarpathshala-b080a.firebasestorage.app",
+  messagingSenderId: "133222846688",
+  appId: "1:133222846688:web:d98f954be222967e4f0085"
+};
+// ============================================================
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CN = {daily:"দৈনিক", weekly:"সাপ্তাহিক", monthly:"মাসিক", other:"অন্যান্য"};
+let quizzes = {}, editId = null;
+let curQuiz = null, curCorrect = null, curEntries = [], drawn = [];
+function toast(t){const m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3000)}
+const tm = t => { try{ return t && t.toDate ? t.toDate().toLocaleString("bn-BD") : ""; }catch(e){ return ""; } };
+const mask = p => p.slice(0,3) + "****" + p.slice(-3);
+
+// ---------- লগইন ----------
+$("loginBtn").onclick = async () => {
+  $("loginErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("em").value.trim(), $("pw").value); }
+  catch(e){ $("loginErr").textContent = "ইমেইল বা পাসওয়ার্ড ভুল।"; }
+};
+$("out").onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  if(!u){ $("login").hidden = false; $("app").hidden = true; return; }
+  const a = await getDoc(doc(db,"admins",u.uid)).catch(() => null);
+  if(!a || !a.exists()){ await signOut(auth); $("loginErr").textContent = "এই অ্যাকাউন্ট অ্যাডমিন নয়।"; return; }
+  $("login").hidden = true; $("app").hidden = false;
+  await loadQuizzes(); loadWinners(); loadSettings();
+});
+
+// ---------- ট্যাব ----------
+const TABS = ["add","list","ent","win","set"];
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === t));
+  TABS.forEach(k => $("tab-" + k).hidden = (k !== t));
+}
+
+// ---------- কুইজ যোগ/এডিট ----------
+function resetForm(){
+  editId = null; $("f").reset(); $("active").checked = true;
+  $("formTitle").textContent = "নতুন কুইজ যোগ করুন"; $("cancelEdit").hidden = true;
+}
+$("cancelEdit").onclick = resetForm;
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const opts = [v("o1"), v("o2"), v("o3"), v("o4")];
+  if(opts.some(x => !x)){ toast("চারটা অপশনই লিখুন"); return; }
+  const data = {title:v("title"), category:v("cat"), question:v("question"), options:opts, prize:v("prize"),
+    resultInfo:v("resultInfo"), winnersCount:Number(v("wc")) || 1, active:$("active").checked, updatedAt:serverTimestamp()};
+  try{
+    let id = editId;
+    if(id) await setDoc(doc(db,"rq_quizzes",id), data, {merge:true});
+    else id = (await addDoc(collection(db,"rq_quizzes"), {...data, resulted:false, createdAt:serverTimestamp()})).id;
+    await setDoc(doc(db,"rq_answers",id), {correct:Number(v("correct"))});
+    toast("কুইজ সংরক্ষণ হয়েছে"); resetForm(); await loadQuizzes(); showTab("list");
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+
+// ---------- কুইজ তালিকা ----------
+async function loadQuizzes(){
+  const snap = await getDocs(query(collection(db,"rq_quizzes"), orderBy("createdAt","desc")));
+  quizzes = {}; snap.forEach(d => quizzes[d.id] = d.data());
+  renderList();
+  $("eq").innerHTML = Object.keys(quizzes).map(id => `<option value="${id}">${esc(quizzes[id].title)} (${CN[quizzes[id].category] || ""})</option>`).join("") || `<option value="">কোনো কুইজ নেই</option>`;
+}
+function renderList(){
+  const f = $("lf").value;
+  const ids = Object.keys(quizzes).filter(id => !f || quizzes[id].category === f);
+  $("list").innerHTML = ids.length ? ids.map(id => {
+    const q = quizzes[id];
+    const st = q.resulted ? `<span class="tag res">ফলাফল প্রকাশিত</span>` : q.active ? `<span class="tag on">চালু</span>` : `<span class="tag off">বন্ধ</span>`;
+    return `<div class="item"><div><div>${esc(q.title)}</div><div class="mut"><span class="tag">${CN[q.category] || ""}</span>${st}${esc((q.question || "").slice(0,60))}</div></div>
+      <div>${q.resulted ? "" : `<button class="btn alt sm" data-tg="${id}">${q.active ? "বন্ধ করুন" : "চালু করুন"}</button> `}
+      <button class="btn alt sm" data-en="${id}">অংশগ্রহণকারী</button> <button class="btn alt sm" data-ed="${id}">এডিট</button> <button class="btn red sm" data-dl="${id}">ডিলিট</button></div></div>`;
+  }).join("") : `<p class="mut">কোনো কুইজ নেই। "কুইজ যোগ" থেকে প্রথমটা দিন।</p>`;
+}
+$("lf").onchange = renderList;
+$("list").onclick = async e => {
+  const d = e.target.dataset;
+  try{
+    if(d.tg){ await updateDoc(doc(db,"rq_quizzes",d.tg), {active: !quizzes[d.tg].active}); toast("আপডেট হয়েছে"); await loadQuizzes(); }
+    if(d.en){ $("eq").value = d.en; showTab("ent"); loadEntries(); }
+    if(d.ed){
+      const q = quizzes[d.ed]; editId = d.ed;
+      $("title").value = q.title; $("cat").value = q.category; $("wc").value = q.winnersCount || 1; $("question").value = q.question;
+      [0,1,2,3].forEach(i => $("o" + (i+1)).value = (q.options || [])[i] || "");
+      $("prize").value = q.prize || ""; $("resultInfo").value = q.resultInfo || ""; $("active").checked = !!q.active;
+      const a = await getDoc(doc(db,"rq_answers",d.ed)); $("correct").value = a.exists() ? a.data().correct : 0;
+      $("formTitle").textContent = "কুইজ এডিট করুন"; $("cancelEdit").hidden = false; showTab("add");
+    }
+    if(d.dl && confirm("এই কুইজ মুছে ফেলবেন? (অংশগ্রহণের তথ্য থেকে যাবে)")){
+      await deleteDoc(doc(db,"rq_quizzes",d.dl)); await deleteDoc(doc(db,"rq_answers",d.dl)); toast("মুছে ফেলা হয়েছে"); await loadQuizzes();
+    }
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+
+// ---------- অংশগ্রহণকারী ----------
+$("loadEnt").onclick = loadEntries;
+async function loadEntries(){
+  const id = $("eq").value; if(!id) return;
+  curQuiz = {id, ...quizzes[id]}; drawn = [];
+  const a = await getDoc(doc(db,"rq_answers",id)); curCorrect = a.exists() ? a.data().correct : null;
+  const snap = await getDocs(query(collection(db,"rq_entries"), where("quizId","==",id)));
+  curEntries = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((x,y) => (x.createdAt?.toDate?.() ?? 0) - (y.createdAt?.toDate?.() ?? 0));
+  const good = curEntries.filter(x => x.choice === curCorrect);
+  $("entBox").hidden = false; $("drawBox").hidden = false;
+  $("entSum").textContent = `মোট অংশগ্রহণ: ${curEntries.length} জন · সঠিক উত্তর: ${good.length} জন` + (curCorrect === null ? " (সঠিক উত্তর সেট করা নেই)" : "");
+  $("entTbl").innerHTML = `<tr><th>#</th><th>নাম</th><th>ফোন</th><th>উত্তর</th><th>সঠিক?</th><th>সময়</th></tr>` +
+    curEntries.map((x,i) => `<tr class="${x.choice === curCorrect ? "right" : ""}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc((curQuiz.options || [])[x.choice] ?? "")}</td><td>${x.choice === curCorrect ? "✔" : "✘"}</td><td>${tm(x.createdAt)}</td></tr>`).join("");
+  $("drawN").value = curQuiz.winnersCount || 1;
+  $("roll").textContent = ""; $("drawRes").innerHTML = ""; $("pubBtn").hidden = true;
+  $("drawNote").textContent = `ড্র হবে শুধু সঠিক উত্তরদাতাদের (${good.length} জন) মধ্য থেকে, সম্পূর্ণ র‍্যান্ডমভাবে।`;
+  if(curQuiz.resulted){
+    $("drawBtn").hidden = true;
+    const w = await getDocs(query(collection(db,"rq_winners"), where("quizId","==",id)));
+    $("pubDone").textContent = "এই কুইজের ফলাফল আগেই প্রকাশিত। বিজয়ী: " + (w.docs.map(d => d.data().name + " (" + d.data().phoneMasked + ")").join(", ") || "—");
+  }else{ $("drawBtn").hidden = false; $("pubDone").textContent = ""; }
+}
+$("csvBtn").onclick = () => {
+  const rows = [["নাম","ফোন","উত্তর","সঠিক","সময়"], ...curEntries.map(x => [x.name, x.phone, (curQuiz.options || [])[x.choice] ?? "", x.choice === curCorrect ? "হ্যাঁ" : "না", tm(x.createdAt)])];
+  const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  a.download = "entries-" + curQuiz.id + ".csv"; a.click();
+};
+
+// ---------- ড্র ----------
+function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+$("drawBtn").onclick = () => {
+  const pool = curEntries.filter(x => x.choice === curCorrect);
+  const n = Math.min(Number($("drawN").value) || 1, pool.length);
+  if(!pool.length){ toast("সঠিক উত্তরদাতা কেউ নেই"); return; }
+  const arr = pool.slice();
+  for(let i = arr.length - 1; i > 0; i--){ const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  drawn = arr.slice(0, n);
+  $("drawBtn").disabled = true; $("pubBtn").hidden = true; $("drawRes").innerHTML = "";
+  let k = 0; const t = setInterval(() => { $("roll").textContent = pool[rnd(pool.length)].name; k++; }, 70);
+  setTimeout(() => {
+    clearInterval(t); $("roll").textContent = "বিজয়ী নির্বাচিত!";
+    $("drawRes").innerHTML = drawn.map((w,i) => `<div class="win">${i+1}. <b>${esc(w.name)}</b> — ${esc(w.phone)}</div>`).join("");
+    $("pubBtn").hidden = false; $("drawBtn").disabled = false; $("drawBtn").textContent = "আবার ড্র করুন";
+  }, 2400);
+};
+$("pubBtn").onclick = async () => {
+  if(!drawn.length || !confirm("এই বিজয়ীদের ঘোষণা করবেন? ঘোষণার পর সাইটে প্রকাশ হবে আর কুইজ বন্ধ হয়ে যাবে।")) return;
+  try{
+    for(const w of drawn){
+      await addDoc(collection(db,"rq_winners"), {quizId:curQuiz.id, quizTitle:curQuiz.title, category:curQuiz.category,
+        name:w.name, phoneMasked:mask(w.phone), prize:curQuiz.prize || "", drawnAt:serverTimestamp()});
+    }
+    await updateDoc(doc(db,"rq_quizzes",curQuiz.id), {resulted:true, active:false, correctIndex:curCorrect});
+    toast("বিজয়ী ঘোষণা হয়েছে"); $("pubBtn").hidden = true; $("drawBtn").hidden = true;
+    $("pubDone").textContent = "প্রকাশিত। বিজয়ীর পুরো নম্বর আপনার এখানে আছে, সাইটে শুধু আংশিক দেখাবে।";
+    await loadQuizzes(); loadWinners();
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+
+// ---------- বিজয়ী তালিকা ----------
+async function loadWinners(){
+  const snap = await getDocs(query(collection(db,"rq_winners"), orderBy("drawnAt","desc")));
+  const rows = snap.docs.map(d => ({id:d.id, ...d.data()}));
+  $("wlist").innerHTML = rows.length ? rows.map(w => `<div class="item"><div><div>${esc(w.name)} <span class="mut">${esc(w.phoneMasked)}</span></div>
+    <div class="mut"><span class="tag">${CN[w.category] || ""}</span>${esc(w.quizTitle)} · ${tm(w.drawnAt)}${w.prize ? " · " + esc(w.prize) : ""}</div></div>
+    <button class="btn red sm" data-wd="${w.id}">মুছুন</button></div>`).join("") : `<p class="mut">এখনো কোনো বিজয়ী নেই।</p>`;
+}
+$("wlist").onclick = async e => {
+  const id = e.target.dataset.wd;
+  if(id && confirm("এই বিজয়ী তালিকা থেকে মুছবেন?")){ await deleteDoc(doc(db,"rq_winners",id)); toast("মুছে ফেলা হয়েছে"); loadWinners(); }
+};
+
+// ---------- সেটিংস ----------
+const SET = ["siteName","notice","pageUrl","whatsapp","heroImg","heroLink","rules"];
+async function loadSettings(){
+  const s = await getDoc(doc(db,"rq_settings","site"));
+  const d = s.exists() ? s.data() : {};
+  SET.forEach(k => $("s_" + k).value = d[k] || "");
+}
+$("saveSet").onclick = async () => {
+  const d = {}; SET.forEach(k => d[k] = $("s_" + k).value.trim());
+  try{ await setDoc(doc(db,"rq_settings","site"), d, {merge:true}); toast("সেটিংস সংরক্ষণ হয়েছে"); }
+  catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+</script>
+</body>
+</html>
