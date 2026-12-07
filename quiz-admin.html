@@ -114,7 +114,7 @@ tr.right td{background:#eaf7ee}
       </div>
       <div class="card" id="addBox" hidden>
         <h2>ফেসবুকের অংশগ্রহণকারী যোগ করুন</h2>
-        <p class="mut">পেজের কমেন্টে যারা উত্তর দিয়েছে, তাদের এখানে যোগ করুন। প্রতি লাইনে একজন: <b>নাম, নম্বর, উত্তর (১ থেকে ৪)</b>। যেমন:<br>রহিম উদ্দিন, 01712345678, 2<br>ফাতেমা, ০১৮১২৩৪৫৬৭৮, ১<br>নম্বর না থাকলে শুধু নাম আর উত্তর: করিম, 3</p>
+        <p class="mut">পেজের কমেন্টে যারা উত্তর দিয়েছে, তাদের এখানে যোগ করুন। প্রতি লাইনে একজন: <b>নাম, নম্বর, উত্তর (১ থেকে ৪)</b>। যেমন:<br>রহিম উদ্দিন, 01712345678, 2<br>ফাতেমা, ০১৮১২৩৪৫৬৭৮, ১<br>নম্বর না থাকলে শুধু নাম আর উত্তর: করিম, 3<br>উত্তরের নম্বরের বদলে অপশনের লেখাও চলবে: করিম, সূরা আত তাওবাহ</p>
         <textarea id="addTxt" rows="7" placeholder="রহিম উদ্দিন, 01712345678, 2"></textarea>
         <button class="btn" id="addBtn">যোগ করুন</button>
         <div id="addRes" class="mut" style="margin-top:8px"></div>
@@ -181,16 +181,27 @@ const tm = t => { try{ return t && t.toDate ? t.toDate().toLocaleString("bn-BD")
 const mask = p => p ? p.slice(0,3) + "****" + p.slice(-3) : "";
 const BNUM = "০১২৩৪৫৬৭৮৯";
 const toEn = s => String(s).replace(/[০-৯]/g, d => BNUM.indexOf(d));
-function parseLine(l){
+function parseLine(l, opts){
   l = toEn(l).trim(); if(!l) return null;
   const pm = l.match(/(?:\+?88)?(01\d{9})/), phone = pm ? pm[1] : "";
-  let rest = pm ? l.replace(pm[0], " ") : l;
-  const am = rest.match(/(?:^|[\s,;:|-])([1-4])\s*$/);
-  if(!am) return {err:"শেষে উত্তরের নম্বর (১–৪) নেই"};
-  rest = rest.slice(0, am.index);
-  const name = rest.replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
+  const rest = pm ? l.replace(pm[0], " ") : l;
+  let choice = -1, cut = -1;
+  // ১) লাইনের শেষে অপশনের লেখা থাকলে (যেমন: "রহিম, সূরা আত তাওবাহ")
+  (opts || []).forEach((o, i) => {
+    const words = toEn(String(o)).trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    if(!words.length) return;
+    const m = rest.match(new RegExp("(?:^|[\\s,;:|-])" + words.join("\\s*") + "\\s*$"));
+    if(m && (cut < 0 || m.index < cut)){ choice = i; cut = m.index; }
+  });
+  // ২) নাহলে শেষে উত্তরের নম্বর (১–৪)
+  if(choice < 0){
+    const am = rest.match(/(?:^|[\s,;:|-])([1-4])\s*$/);
+    if(!am) return {err:"শেষে অপশনের লেখা বা উত্তরের নম্বর (১–৪) নেই"};
+    choice = Number(am[1]) - 1; cut = am.index;
+  }
+  const name = rest.slice(0, cut).replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
   if(name.length < 2) return {err:"নাম নেই"};
-  return {name, phone, choice:Number(am[1]) - 1};
+  return {name, phone, choice};
 }
 
 // ---------- লগইন ----------
@@ -315,7 +326,7 @@ $("addBtn").onclick = async () => {
   let ok = 0, dup = 0, i = 0; const bad = [], seen = new Set();
   try{
     for(const l of lines){
-      const p = parseLine(l);
+      const p = parseLine(l, curQuiz.options);
       if(!p || p.err){ bad.push(l + " (" + (p ? p.err : "ভুল") + ")"); continue; }
       let id;
       if(p.phone){
