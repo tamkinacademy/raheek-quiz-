@@ -1,7 +1,8 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== Firebase কনফিগ (সবার পাঠশালার প্রজেক্টেই চলবে) ======
+// ====== admin.html এর মতো একই Firebase কনফিগ ======
 const firebaseConfig = {
   apiKey: "AIzaSyAXEM0bVIGQ9PGWBRX1dCupCVjcEpQXwNg",
   authDomain: "sobarpathshala-b080a.firebaseapp.com",
@@ -10,156 +11,240 @@ const firebaseConfig = {
   messagingSenderId: "133222846688",
   appId: "1:133222846688:web:d98f954be222967e4f0085"
 };
-// ============================================================
+// ===================================================
 
-const db = getFirestore(initializeApp(firebaseConfig));
+const fbApp = initializeApp(firebaseConfig);
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safe = u => /^https?:\/\//i.test(u || "") ? u : "#";
-const BN = "০১২৩৪৫৬৭৮৯";
-const toEn = s => String(s).replace(/[০-৯]/g, d => BN.indexOf(d));
-const bn = n => String(n).replace(/\d/g, d => BN[d]);
-const CATS = [["daily","দৈনিক কুইজ"],["weekly","সাপ্তাহিক কুইজ"],["monthly","মাসিক কুইজ"],["other","অন্যান্য প্রতিযোগিতা"]];
-const CN = Object.fromEntries(CATS);
+const SUBJECTS = ["বাংলা","ইংরেজি","গণিত","বিজ্ঞান","বাংলাদেশ ও বিশ্বপরিচয়","ধর্ম ও নৈতিক শিক্ষা","আইসিটি","অন্যান্য"];
+const CLASSES = ["৫","৬","৭","৮"];
+const SECTIONS = [["courses","কোর্স"],["important","গুরুত্বপূর্ণ প্রশ্ন"],["scholarship","বৃত্তি"],["suggestion","সাজেশন"],["animation","অ্যানিমেশনে বুঝুন"],["qbank","প্রশ্ন ব্যাংক"],["notes","নোট ও টেকনিক"],["freelancing","ফ্রিল্যান্সিং"],["design","প্রশ্নপত্র ডিজাইন"]];
+const OPT = {
+  format:[["mcq","এমসিকিউ"],["creative","সৃজনশীল (CQ)"],["short","সংক্ষিপ্ত (SQ)"]],
+  exam:[["scholarship","বৃত্তি পরীক্ষা"],["annual","বার্ষিক পরীক্ষা"],["halfyearly","অর্ধবার্ষিক পরীক্ষা"]],
+  paper:[["1","১ম পত্র"],["2","২য় পত্র"]],
+  noteKind:[["note","নোট"],["technique","সহজ টেকনিক"]],
+  skill:[["graphic","গ্রাফিক ডিজাইন"],["web","ওয়েব ডিজাইন"],["app","অ্যাপ বানানো"],["marketing","ডিজিটাল মার্কেটিং"],["video","ভিডিও এডিটিং"],["earnsite","ওয়েবসাইট বানিয়ে আয়"]]
+};
+const NAMES = Object.fromEntries(Object.values(OPT).flat());
+const EXTRA = {courses:[], important:["format","exam"], scholarship:["format"], suggestion:["exam"], animation:["paper"], qbank:["format","paper"], notes:["noteKind"], freelancing:["skill"], design:[]};
+const FNAME = {format:"সব ধরন", exam:"সব পরীক্ষা", paper:"সব পত্র", noteKind:"নোট ও টেকনিক", skill:"সব দক্ষতা"};
+const HINT = {courses:"ক্লাস অনুযায়ী কোর্স", important:"বার্ষিক ও অর্ধবার্ষিক পরীক্ষার জন্য গুরুত্বপূর্ণ এমসিকিউ, সৃজনশীল ও সংক্ষিপ্ত প্রশ্ন", scholarship:"৫ম ও ৮ম শ্রেণির বৃত্তি পরীক্ষার প্রস্তুতি", suggestion:"বৃত্তি, বার্ষিক ও অর্ধবার্ষিক পরীক্ষার সাজেশন", animation:"অ্যানিমেশনের সাহায্যে বুঝুন, ক্লাস ও বিষয় ধরে", qbank:"ক্লাস ও বিষয় অনুযায়ী প্রশ্ন, প্রশ্ন লিখেও খুঁজতে পারবেন", notes:"সহজ নোট ও মজার টেকনিক, ফ্রি ও পেইড", freelancing:"ঘরে বসে আয়ের দক্ষতা শিখুন", design:"পরীক্ষার প্রশ্নপত্র ডিজাইন"};
+const secOf = c => c.section || (c.purpose === "scholarship" ? "scholarship" : c.purpose === "important" ? "important" : "notes");
 
-let quizzes = [], winners = [], cfg = {}, tab = "daily", shownW = 15;
-const pick = {};
-function toast(t){const m=$("toast");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3500)}
-const done = id => { try{ return localStorage.getItem("rq_" + id) === "1"; }catch(e){ return false; } };
-const markDone = id => { try{ localStorage.setItem("rq_" + id, "1"); }catch(e){} };
-const dt = t => { try{ return t && t.toDate ? t.toDate().toLocaleDateString("bn-BD") : ""; }catch(e){ return ""; } };
+let all = [], courses = [], me = null, bought = new Set(), pending = new Set(), cfg = {}, buying = null;
+let sec = "courses";
+function toast(t){const m=$("toast");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3000)}
 
-// ---------- ট্যাব ----------
-function tabs(){
-  $("tabs").innerHTML = [...CATS, ["winners","বিজয়ীরা"]].map(([k,n]) =>
-    `<button class="tab ${k===tab?"on":""}" data-t="${k}">${n}</button>`).join("");
+// ---------- বিভাগ ও ফিল্টার ----------
+function buildNav(){
+  $("nav").innerHTML = SECTIONS.map(([k,n]) => `<button class="n ${k===sec?"on":""}" data-s="${k}">${n}</button>`).join("");
+  $("hint").textContent = HINT[sec] || "";
 }
-$("tabs").onclick = e => { const t = e.target.dataset.t; if(t){ tab = t; render(); } };
-
-// ---------- কুইজ কার্ড ----------
-function quizCard(q){
-  const entered = done(q.id), open = !!q.active;
-  const wins = winners.filter(w => w.quizId === q.id);
-  const opts = (q.options || []).map((o,i) => {
-    const right = q.resulted && q.correctIndex === i ? " right" : "";
-    const tag = open && !entered ? "button" : "div";
-    return `<${tag} class="opt${right}" data-q="${q.id}" data-i="${i}"><i>${bn(i+1)}</i>${esc(o)}</${tag}>`;
-  }).join("");
-  let foot = "";
-  if(open && !entered){
-    foot = `<div class="form">
-      <input class="nm" placeholder="আপনার নাম" maxlength="60" autocomplete="name">
-      <input class="ph" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputmode="numeric" maxlength="14" autocomplete="tel">
-      <button class="btn" data-submit="${q.id}">অংশগ্রহণ করুন</button>
-      <div class="msg"></div>
-      <div class="priv">আপনার নম্বর শুধু বিজয়ীর সাথে যোগাযোগের জন্য ব্যবহার হবে, প্রকাশ করা হবে না।</div></div>`;
-  }else if(open && entered){
-    foot = `<div class="ok">আপনি এই কুইজে অংশগ্রহণ করেছেন। ${esc(q.resultInfo ? "ফলাফল: " + q.resultInfo : "")}</div>`;
-  }else if(!q.resulted){
-    foot = `<div class="wait">অংশগ্রহণ বন্ধ হয়েছে। ফলাফলের অপেক্ষায় থাকুন।</div>`;
-  }
-  if(q.resulted){
-    foot += `<div class="res"><b>সঠিক উত্তর:</b> ${esc((q.options||[])[q.correctIndex] ?? "")}</div>` +
-      (wins.length ? `<div class="wins"><b>বিজয়ী:</b>` + wins.map(w => `<div>${esc(w.name)} <span>${esc(w.phoneMasked)}</span></div>`).join("") + `</div>` : "");
-  }
-  return `<article class="card" data-card="${q.id}">
-    <div class="tags"><span class="tag">${CN[q.category] || ""}</span>${q.active ? '<span class="tag live">চলছে</span>' : ''}<span class="tag d">${dt(q.createdAt)}</span></div>
-    <h3>${esc(q.title)}</h3>
-    <div class="qbox">${esc(q.question)}</div>
-    <div class="opts">${opts}</div>
-    ${q.prize ? `<div class="prize">পুরস্কার: ${esc(q.prize)}</div>` : ""}
-    ${q.resultInfo && open && !entered ? `<div class="info">ফলাফল: ${esc(q.resultInfo)}</div>` : ""}
-    ${foot}</article>`;
-}
-
-// ---------- বিজয়ীদের তালিকা ----------
-function winnersView(){
-  const groups = [], idx = {};
-  winners.forEach(w => {
-    if(!(w.quizId in idx)){ idx[w.quizId] = groups.length; groups.push({title:w.quizTitle, cat:w.category, at:w.drawnAt, prize:w.prize, list:[]}); }
-    groups[idx[w.quizId]].list.push(w);
-  });
-  if(!groups.length) return `<p class="empty">এখনো কোনো বিজয়ী ঘোষণা হয়নি।</p>`;
-  const shown = groups.slice(0, shownW);
-  return shown.map(g => `<article class="card"><div class="tags"><span class="tag">${CN[g.cat] || ""}</span><span class="tag d">${dt(g.at)}</span></div>
-    <h3>${esc(g.title)}</h3>${g.prize ? `<div class="prize">পুরস্কার: ${esc(g.prize)}</div>` : ""}
-    <div class="wins">${g.list.map(w => `<div>${esc(w.name)} <span>${esc(w.phoneMasked)}</span></div>`).join("")}</div></article>`).join("") +
-    (groups.length > shownW ? `<button class="btn more" id="more">আরও দেখুন</button>` : "");
-}
-
-function render(){
-  tabs();
-  if(tab === "winners"){ $("view").innerHTML = winnersView(); const m = $("more"); if(m) m.onclick = () => { shownW += 15; render(); }; return; }
-  const list = quizzes.filter(q => q.category === tab);
-  const open = list.filter(q => q.active), old = list.filter(q => !q.active);
+function buildFilters(){
+  const opt = (v,l) => `<option value="${v}">${l}</option>`;
   let h = "";
-  if(!list.length) h = `<p class="empty">এই ক্যাটাগরিতে এখনো কোনো কুইজ নেই। শিগগিরই আসছে, আমাদের পেজ ফলো করে থাকুন।</p>`;
-  if(open.length) h += `<h2 class="sec">চলমান</h2>` + open.map(quizCard).join("");
-  if(old.length) h += `<h2 class="sec">আগের কুইজ</h2>` + old.map(quizCard).join("");
-  $("view").innerHTML = h;
-}
-
-// ---------- ক্লিক ----------
-$("view").addEventListener("click", e => {
-  const opt = e.target.closest(".opt");
-  if(opt && opt.tagName === "BUTTON"){
-    const q = opt.dataset.q; pick[q] = Number(opt.dataset.i);
-    opt.parentNode.querySelectorAll(".opt").forEach(x => x.classList.toggle("sel", x === opt));
-    return;
+  if(sec !== "freelancing"){
+    h += `<select id="f_cls"><option value="">সব ক্লাস</option>${CLASSES.map(c => opt(c,"ক্লাস " + c)).join("")}</select>`;
+    h += `<select id="f_sub"><option value="">সব বিষয়</option>${SUBJECTS.map(s => opt(s,s)).join("")}</select>`;
   }
-  const s = e.target.dataset.submit;
-  if(s) submit(s, e.target.closest(".card"), e.target);
-});
+  EXTRA[sec].forEach(k => { h += `<select id="f_${k}"><option value="">${FNAME[k]}</option>${OPT[k].map(([v,l]) => opt(v,l)).join("")}</select>`; });
+  if(sec !== "courses" && sec !== "freelancing") h += `<select id="f_acc"><option value="">ফ্রি ও পেইড</option>${opt("free","ফ্রি")}${opt("paid","পেইড")}</select>`;
+  $("filters").innerHTML = h;
+}
+$("nav").onclick = e => {
+  const s = e.target.dataset.s; if(!s) return;
+  sec = s; try{ history.replaceState(null, "", "#" + s); }catch(_){}
+  buildNav(); buildFilters(); render();
+};
+$("filters").addEventListener("change", render);
+$("q").addEventListener("input", render);
 
-async function submit(id, card, btn){
-  const name = card.querySelector(".nm").value.trim();
-  const phone = toEn(card.querySelector(".ph").value.trim()).replace(/[\s-]/g, "");
-  const msg = card.querySelector(".msg");
-  msg.textContent = "";
-  if(pick[id] === undefined){ msg.textContent = "আগে একটা উত্তর বেছে নিন।"; return; }
-  if(name.length < 2){ msg.textContent = "আপনার নাম লিখুন।"; return; }
-  if(!/^01\d{9}$/.test(phone)){ msg.textContent = "সঠিক মোবাইল নম্বর দিন, যেমন 01XXXXXXXXX।"; return; }
-  btn.disabled = true;
+// ---------- কার্ড ----------
+function contentCard(c){
+  const paid = c.access === "paid";
+  let act;
+  if(!paid) act = !c.fileUrl ? "" : gateSec() > 0 ? `<button class="b" data-gate="${c.id}">খুলুন</button>` : `<a class="b" href="${esc(safe(c.fileUrl))}" target="_blank" rel="noopener">খুলুন</a>`;
+  else if(bought.has(c.id)) act = `<button class="b" data-open="${c.id}">খুলুন</button>`;
+  else if(pending.has(c.id)) act = `<button class="b off" disabled>যাচাই চলছে</button>`;
+  else act = `<button class="b gold" data-buy="${c.id}">কিনুন ৳${esc(c.price)}</button>`;
+  const extra = EXTRA[sec].map(k => c[k] && c[k] !== "none" ? `<span class="tag">${esc(NAMES[c[k]] || c[k])}</span>` : "").join("");
+  return `<article class="card"><div class="tags"><span class="tag ${paid?"paid":""}">${paid?"পেইড":"ফ্রি"}</span><span class="tag">ক্লাস ${esc(c.classNo)}</span><span class="tag">${esc(c.subject)}</span>${extra}</div>
+    <h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>${act}</article>`;
+}
+function courseCard(c){
+  let act;
+  if(bought.has(c.id)) act = `<button class="b" data-open="${c.id}">কোর্সে ঢুকুন</button>`;
+  else if(pending.has(c.id)) act = `<button class="b off" disabled>যাচাই চলছে</button>`;
+  else act = `<button class="b gold" data-buy="${c.id}">ভর্তি হন ৳${esc(c.price)}</button>`;
+  const fl = c.kind === "freelancing";
+  const tags = (c.featured ? `<span class="tag best">সেরা কোর্স</span>` : "") + `<span class="tag paid">কোর্স</span>` +
+    (fl ? (c.skill ? `<span class="tag">${esc(NAMES[c.skill] || c.skill)}</span>` : "") : `<span class="tag">ক্লাস ${esc(c.classNo)}</span><span class="tag">${c.allSubjects ? "সব বিষয়" : esc((c.subjects || []).join(", "))}</span>`);
+  return `<article class="card ${c.featured ? "feat" : ""}">${c.coverImg ? `<img class="cover" src="${esc(safe(c.coverImg))}" alt="">` : ""}
+    <div class="tags">${tags}</div><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>
+    ${c.routine || c.routineImg ? `<details><summary>রুটিন দেখুন</summary>${c.routine ? `<pre>${esc(c.routine)}</pre>` : ""}${c.routineImg ? `<img class="cover" src="${esc(safe(c.routineImg))}" alt="রুটিন">` : ""}</details>` : ""}
+    ${act}</article>`;
+}
+function render(){
+  const g = id => $(id) ? $(id).value : "";
+  const q = $("q").value.trim().toLowerCase();
+  let html = "", n = 0;
+  if(sec === "courses" || sec === "freelancing"){
+    const cls = g("f_cls"), sub = g("f_sub"), skill = g("f_skill");
+    const list = courses.filter(c => (sec === "freelancing") === (c.kind === "freelancing") &&
+      (!cls || c.classNo === cls) && (!sub || c.allSubjects || (c.subjects || []).includes(sub)) && (!skill || c.skill === skill) &&
+      (!q || ((c.name || "") + " " + (c.desc || "")).toLowerCase().includes(q)));
+    list.sort((a,b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    n = list.length; html = list.map(courseCard).join("");
+  }else{
+    const cls = g("f_cls"), sub = g("f_sub"), acc = g("f_acc");
+    const list = all.filter(c => secOf(c) === sec && (!cls || c.classNo === cls) && (!sub || c.subject === sub) && (!acc || c.access === acc) &&
+      EXTRA[sec].every(k => !g("f_" + k) || c[k] === g("f_" + k)) &&
+      (!q || ((c.title || "") + " " + (c.desc || "")).toLowerCase().includes(q)));
+    n = list.length; html = list.map(contentCard).join("");
+  }
+  $("count").textContent = n + "টি পাওয়া গেছে";
+  $("cards").innerHTML = html || `<p class="empty">এখানে এখনো কিছু যোগ হয়নি, অথবা এই ফিল্টারে মেলেনি। অন্য ক্লাস বা বিষয় বেছে দেখুন, শিগগিরই আরও আসছে।</p>`;
+}
+// ---------- ফ্রি ফাইলের আগে সত্যিকারের কাউন্টডাউন ----------
+const gateSec = () => { const g = cfg.gateSeconds; return (g === undefined || g === "") ? 10 : (Number(g) || 0); };
+let gateTimer = null;
+function openGate(id){
+  const c = all.find(x => x.id === id); if(!c) return;
+  const secs = gateSec(); clearInterval(gateTimer);
+  if(secs <= 0){ window.open(safe(c.fileUrl), "_blank", "noopener"); return; }
+  $("gTitle").textContent = c.title; $("gBtn").hidden = true; $("gBtn").href = safe(c.fileUrl); $("gWait").hidden = false;
+  let left = secs; $("gNum").textContent = left; $("gBar").style.width = "0%"; $("gate").hidden = false;
+  $("gate").scrollIntoView({behavior:"smooth", block:"center"});
+  gateTimer = setInterval(() => {
+    left--; $("gNum").textContent = Math.max(left, 0); $("gBar").style.width = ((secs - left) / secs * 100) + "%";
+    if(left <= 0){ clearInterval(gateTimer); $("gWait").hidden = true; $("gBtn").hidden = false; }
+  }, 1000);
+}
+$("gClose").onclick = () => { clearInterval(gateTimer); $("gate").hidden = true; };
+
+function clickHandler(e){
+  const gt = e.target.dataset.gate; if(gt){ openGate(gt); return; }
+  const b = e.target.dataset.buy, o = e.target.dataset.open;
+  if(b){
+    const c = all.find(x => x.id === b) || courses.find(x => x.id === b);
+    buying = {id:c.id, title:c.title || c.name, price:c.price};
+    me ? openPay() : openAuth("কিনতে হলে আগে লগইন বা রেজিস্ট্রেশন করুন।");
+  }
+  if(o) openPaid(o);
+}
+$("cards").onclick = clickHandler;
+async function openPaid(id){
+  const w = window.open("", "_blank");
   try{
-    await setDoc(doc(db, "rq_entries", id + "_" + phone), {quizId:id, name, phone, choice:pick[id], createdAt:serverTimestamp()});
-    markDone(id); render(); toast("অংশগ্রহণ সম্পন্ন হয়েছে। শুভকামনা!");
-  }catch(err){
-    msg.textContent = err.code === "permission-denied" ? "এই নম্বর দিয়ে আগেই অংশ নেওয়া হয়েছে, অথবা কুইজটি বন্ধ হয়ে গেছে।" : "জমা হয়নি, আবার চেষ্টা করুন।";
-    btn.disabled = false;
+    const s = await getDoc(doc(db,"paid_files",id));
+    if(!s.exists()) throw new Error("none");
+    w.location.href = safe(s.data().url);
+  }catch(err){ if(w) w.close(); toast("খোলা যায়নি। অনুমোদন হয়েছে কি না দেখুন।"); }
+}
+
+// ---------- লগইন ----------
+function openAuth(msg){ $("aMsg").textContent = msg || ""; $("aErr").textContent = ""; $("authBox").hidden = false; }
+$("loginBtn").onclick = () => me ? signOut(auth) : openAuth("");
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => $(b.dataset.close).hidden = true);
+const authMsg = c => ({"auth/invalid-credential":"ইমেইল বা পাসওয়ার্ড ভুল।","auth/wrong-password":"ইমেইল বা পাসওয়ার্ড ভুল।","auth/user-not-found":"এই ইমেইলে অ্যাকাউন্ট নেই।","auth/email-already-in-use":"এই ইমেইল আগেই ব্যবহার হয়েছে, লগইন করুন।","auth/weak-password":"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।","auth/invalid-email":"ইমেইল সঠিক নয়।"}[c] || "আবার চেষ্টা করুন।");
+async function authDo(fn){
+  $("aErr").textContent = "";
+  try{
+    await fn(auth, $("aEm").value.trim(), $("aPw").value);
+    me = auth.currentUser; $("authBox").hidden = true;
+    if(buying) openPay();
+  }catch(e){ $("aErr").textContent = authMsg(e.code); }
+}
+$("doLogin").onclick = () => authDo(signInWithEmailAndPassword);
+$("doReg").onclick = () => authDo(createUserWithEmailAndPassword);
+onAuthStateChanged(auth, u => { me = u; $("loginBtn").textContent = u ? "লগআউট" : "লগইন"; loadMine(); });
+
+async function loadMine(){
+  bought = new Set(); pending = new Set();
+  if(me){
+    try{
+      const [p, r] = await Promise.all([
+        getDocs(query(collection(db,"purchases"), where("uid","==",me.uid))),
+        getDocs(query(collection(db,"payment_requests"), where("uid","==",me.uid)))
+      ]);
+      p.forEach(d => bought.add(d.data().contentId));
+      r.forEach(d => { const x = d.data(); if(x.status === "pending") pending.add(x.contentId); });
+    }catch(e){}
+  }
+  render();
+}
+
+// ---------- পেমেন্ট অনুরোধ ----------
+function openPay(){
+  $("payTitle").textContent = buying.title + " – ৳" + buying.price;
+  $("payNums").innerHTML = (cfg.bkash ? `বিকাশ (সেন্ড মানি): <b>${esc(cfg.bkash)}</b><br>` : "") + (cfg.nagad ? `নগদ (সেন্ড মানি): <b>${esc(cfg.nagad)}</b>` : "") || "পেমেন্ট নম্বর শিগগিরই দেওয়া হবে।";
+  $("payBox").hidden = false;
+}
+$("payForm").onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  try{
+    await addDoc(collection(db,"payment_requests"), {
+      uid: me.uid, contentId: buying.id, contentTitle: buying.title,
+      name: v("pName"), phone: v("pPhone"), method: v("pMethod"), trxId: v("pTrx"),
+      status: "pending", createdAt: serverTimestamp()
+    });
+    pending.add(buying.id); $("payBox").hidden = true; $("payForm").reset(); render();
+    toast("অনুরোধ পাঠানো হয়েছে। যাচাই হলে কনটেন্ট খুলে যাবে।");
+  }catch(err){ toast("পাঠানো যায়নি, আবার চেষ্টা করুন।"); }
+};
+
+// ---------- বিজ্ঞাপন ----------
+function showAd(slot, a){
+  const box = $("ad-" + slot);
+  if(!box || !a.on) return;
+  box.innerHTML = "";
+  if(a.img){
+    const l = document.createElement("a");
+    l.href = safe(a.link); l.target = "_blank"; l.rel = "noopener sponsored";
+    const i = document.createElement("img"); i.src = safe(a.img); i.alt = "বিজ্ঞাপন";
+    l.appendChild(i); box.appendChild(l);
+  }
+  if(a.code){
+    // বিজ্ঞাপনের কোড আলাদা সুরক্ষিত ফ্রেমে চলে, যাতে সাইটের পেজ বা ইউজারের লগইনে হাত দিতে না পারে
+    const f = document.createElement("iframe");
+    // পরীক্ষা: ঠিকানার শেষে ?adtest=2 দিলে সুরক্ষা-বেড়া (sandbox) ছাড়া ফ্রেম চলে, তাতে বিজ্ঞাপন আসে কি না দেখার জন্য
+    if(!/[?&]adtest=2/.test(location.search)) f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    f.setAttribute("scrolling","no");
+    f.style.cssText = "width:100%;border:0;display:block;height:" + (Number(a.height) || 260) + "px";
+    const test = /[?&]adtest=[12]/.test(location.search);   // পরীক্ষার মোড: সাইটের ঠিকানার শেষে ?adtest=1 দিলে ফ্রেম লাল ডটেড দাগে দেখা যায়
+    if(test) f.style.outline = "2px dashed red";
+    f.srcdoc = '<!DOCTYPE html><html><body style="margin:0;text-align:center">' + (test ? '<div style="font:12px sans-serif;color:#b00;text-align:left">[adtest] ' + slot + '</div>' : '') + a.code + '</body></html>';
+    box.appendChild(f);
   }
 }
 
-// ---------- সেটিংস ----------
+// ---------- সাইট সেটিংস ----------
 function applySettings(){
-  if(cfg.siteName) $("siteName").textContent = cfg.siteName;
+  $("siteName").textContent = cfg.siteName || "সবার পাঠশালা";
   if(cfg.notice){ $("notice").textContent = cfg.notice; $("notice").hidden = false; }
-  if(cfg.heroImg){
-    $("hero").innerHTML = `<a href="${esc(safe(cfg.heroLink))}" target="_blank" rel="noopener"><img src="${esc(safe(cfg.heroImg))}" alt=""></a>`;
-    $("hero").hidden = false;
-  }
-  const links = [];
-  if(cfg.pageUrl) links.push(`<a class="btn small" href="${esc(safe(cfg.pageUrl))}" target="_blank" rel="noopener">পেজ ফলো করুন</a>`);
-  if(cfg.whatsapp){
-    const w = /^http/.test(cfg.whatsapp) ? cfg.whatsapp : "https://wa.me/88" + String(cfg.whatsapp).replace(/\D/g, "");
-    links.push(`<a href="${esc(safe(w))}" target="_blank" rel="noopener">হোয়াটসঅ্যাপ</a>`);
-  }
-  $("links").innerHTML = links.join(" ");
-  if(cfg.rules){ $("rules").textContent = cfg.rules; $("rulesBox").hidden = false; }
+  const links = [["whatsapp","হোয়াটসঅ্যাপ"],["facebook","ফেসবুক"],["youtube","ইউটিউব"]]
+    .filter(([k]) => cfg[k]).map(([k,n]) => `<a href="${esc(k==="whatsapp" && !/^http/.test(cfg[k]) ? "https://wa.me/88" + cfg[k].replace(/\D/g,"") : safe(cfg[k]))}" target="_blank" rel="noopener">${n}</a>`);
+  $("links").innerHTML = links.join(" · ");
 }
 
 // ---------- শুরু ----------
 (async () => {
-  try{ const s = await getDoc(doc(db, "rq_settings", "site")); if(s.exists()){ cfg = s.data(); applySettings(); } }catch(e){}
+  const h = location.hash.slice(1); if(SECTIONS.some(([k]) => k === h)) sec = h;
+  buildNav(); buildFilters();
+  try{ const s = await getDoc(doc(db,"settings","site")); if(s.exists()){ cfg = s.data(); applySettings(); } }catch(e){}
+  try{ const a = await getDocs(collection(db,"ads")); a.forEach(d => showAd(d.id, d.data())); }catch(e){}
   try{
-    const q = await getDocs(query(collection(db, "rq_quizzes"), orderBy("createdAt", "desc"), limit(200)));
-    quizzes = q.docs.map(d => ({id:d.id, ...d.data()}));
-  }catch(e){ $("view").innerHTML = `<p class="empty">কুইজ লোড হয়নি। পরে আবার চেষ্টা করুন।</p>`; return; }
+    const s = await getDocs(query(collection(db,"contents"), orderBy("createdAt","desc"), limit(300)));
+    all = s.docs.map(d => ({id:d.id, ...d.data()}));
+  }catch(e){ $("cards").innerHTML = `<p class="empty">কনটেন্ট লোড হয়নি। পরে আবার চেষ্টা করুন।</p>`; return; }
   try{
-    const w = await getDocs(query(collection(db, "rq_winners"), orderBy("drawnAt", "desc"), limit(500)));
-    winners = w.docs.map(d => ({id:d.id, ...d.data()}));
+    const c = await getDocs(query(collection(db,"courses"), orderBy("createdAt","desc"), limit(100)));
+    courses = c.docs.map(d => ({id:d.id, ...d.data()}));
   }catch(e){}
-  // প্রথমে যে ক্যাটাগরিতে চলমান কুইজ আছে সেটা দেখান
-  const first = CATS.find(([k]) => quizzes.some(q => q.category === k && q.active));
-  if(first) tab = first[0];
   render();
 })();
