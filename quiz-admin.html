@@ -3,44 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>রাহীক অর্গানিকস – কুইজ অ্যাডমিন</title>
+<title>সবার পাঠশালা – অ্যাডমিন</title>
 <style>
-:root{--g:#7a5a14;--g2:#b98b2e;--gold:#f3d98b;--bg:#faf6ea;--line:#e4d9b8;--ink:#2a2110;--mut:#7a6d4d;--red:#b3261e;--ok:#1f7a3f}
+:root{--g:#0b5d3b;--g2:#0e7a4d;--gold:#e0a526;--bg:#faf7ee;--line:#e4dccb;--ink:#1c2a24;--mut:#6b756f;--red:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif}
 [hidden]{display:none!important}
-header{background:#1a1205;color:var(--gold);border-bottom:4px solid var(--g2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{background:var(--g);color:#fff;border-bottom:4px solid var(--gold);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 header b{font-size:18px}
 nav{display:flex;gap:6px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fff}
 nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
-nav button.on{background:#1a1205;color:var(--gold);border-color:#1a1205}
-main{max-width:900px;margin:0 auto;padding:16px}
+nav button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{max-width:860px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
 h2{margin:0 0 12px;font-size:19px;color:var(--g)}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:9px 10px;border:1px solid #d3c79f;border-radius:8px;font:inherit;background:#fff}
-input[type=checkbox]{width:auto}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--g2);outline-offset:1px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid #cfc7b4;border-radius:8px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
-.btn{background:#1a1205;color:var(--gold);border:0;padding:10px 18px;border-radius:8px;font:inherit;cursor:pointer;margin-top:12px}
+.btn{background:var(--g);color:#fff;border:0;padding:10px 18px;border-radius:8px;font:inherit;cursor:pointer;margin-top:14px}
 .btn.alt{background:#fff;color:var(--g);border:1px solid var(--g)}
-.btn.red{background:var(--red);color:#fff}
-.btn.ok{background:var(--ok);color:#fff}
+.btn.red{background:var(--red)}
 .btn.sm{padding:5px 11px;margin:0;font-size:14px}
-.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#f5ecd0;color:var(--g);margin-right:4px}
-.tag.on{background:#dff3e4;color:var(--ok)}.tag.off{background:#eee;color:#666}.tag.res{background:#e7e0ff;color:#4b36a8}
+.chk{display:inline-flex;gap:5px;align-items:center;margin:4px 12px 4px 0;color:var(--ink);font-size:15px}
+.chk input{width:auto}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:#eef5f0;color:var(--g);margin-right:4px}
+.tag.paid{background:#fbf0d3;color:#8a5f00}
 .mut{color:var(--mut);font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{border:1px solid var(--line);padding:5px 8px;text-align:left}
-th{background:#f6efd8}
-.tblw{overflow-x:auto}
-tr.right td{background:#eaf7ee}
-#roll{font-size:24px;font-weight:700;color:var(--g);min-height:40px;text-align:center;margin:10px 0}
-.win{background:#fff8dc;border:2px solid var(--g2);border-radius:10px;padding:10px 14px;margin:6px 0;font-size:17px}
-#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:90%}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9}
 #login{max-width:360px;margin:12vh auto;padding:0 16px}
 </style>
 </head>
@@ -57,97 +50,112 @@ tr.right td{background:#eaf7ee}
 </div>
 
 <div id="app" hidden>
-  <header><b>রাহীক অর্গানিকস – কুইজ অ্যাডমিন</b><button class="btn alt sm" id="out">লগআউট</button></header>
+  <header><b>সবার পাঠশালা – অ্যাডমিন</b><button class="btn alt sm" id="out">লগআউট</button></header>
   <nav>
-    <button data-tab="add" class="on">কুইজ যোগ</button>
-    <button data-tab="list">কুইজ তালিকা</button>
-    <button data-tab="ent">অংশগ্রহণকারী ও ড্র</button>
-    <button data-tab="win">বিজয়ী</button>
-    <button data-tab="set">সেটিংস</button>
+    <button data-tab="add" class="on">কনটেন্ট যোগ</button>
+    <button data-tab="list">কনটেন্ট তালিকা</button>
+    <button data-tab="req">পেইড অনুরোধ <span id="reqCount"></span></button>
+    <button data-tab="course">কোর্স</button>
+    <button data-tab="ads">বিজ্ঞাপন</button>
+    <button data-tab="set">সাইট সেটিংস</button>
   </nav>
   <main>
-
     <section id="tab-add" class="card">
-      <h2 id="formTitle">নতুন কুইজ যোগ করুন</h2>
+      <h2 id="formTitle">নতুন কনটেন্ট যোগ করুন</h2>
       <form id="f">
-        <label>শিরোনাম (যেমন: আজকের কুইজ)</label><input id="title" required>
+        <label>কোন বিভাগে দেখাবে</label>
+        <select id="section">
+          <option value="important">গুরুত্বপূর্ণ প্রশ্ন (এমসিকিউ, সৃজনশীল, সংক্ষিপ্ত)</option>
+          <option value="scholarship">বৃত্তি পরীক্ষা</option>
+          <option value="suggestion">সাজেশন</option>
+          <option value="animation">অ্যানিমেশনে বুঝুন</option>
+          <option value="qbank">প্রশ্ন ব্যাংক</option>
+          <option value="notes">নোট ও সহজ টেকনিক</option>
+          <option value="design">প্রশ্নপত্র ডিজাইন</option>
+        </select>
+        <label>শিরোনাম (প্রশ্ন ব্যাংকে প্রশ্নটাই লিখুন, যাতে সার্চে আসে)</label><input id="title" required>
         <div class="row">
-          <div><label>ক্যাটাগরি</label><select id="cat"><option value="daily">দৈনিক কুইজ</option><option value="weekly">সাপ্তাহিক কুইজ</option><option value="monthly">মাসিক কুইজ</option><option value="other">অন্যান্য প্রতিযোগিতা</option></select></div>
-          <div><label>কতজন বিজয়ী হবে</label><input id="wc" type="number" min="1" value="1"></div>
+          <div><label>ক্লাস</label><select id="classNo"><option>৫</option><option>৬</option><option>৭</option><option>৮</option></select></div>
+          <div><label>বিষয়</label><select id="subject"></select></div>
         </div>
-        <label>প্রশ্ন</label><textarea id="question" rows="3" required></textarea>
         <div class="row">
-          <div><label>অপশন ১</label><input id="o1" required></div>
-          <div><label>অপশন ২</label><input id="o2" required></div>
-          <div><label>অপশন ৩</label><input id="o3" required></div>
-          <div><label>অপশন ৪</label><input id="o4" required></div>
+          <div data-sec="important scholarship qbank"><label>প্রশ্নের ধরন</label><select id="format"><option value="mcq">এমসিকিউ</option><option value="creative">সৃজনশীল (CQ)</option><option value="short">সংক্ষিপ্ত (SQ)</option></select></div>
+          <div data-sec="important suggestion"><label>কোন পরীক্ষার জন্য</label><select id="exam"><option value="annual">বার্ষিক পরীক্ষা</option><option value="halfyearly">অর্ধবার্ষিক পরীক্ষা</option><option value="scholarship">বৃত্তি পরীক্ষা</option></select></div>
+          <div data-sec="animation qbank"><label>পত্র</label><select id="paper"><option value="">প্রযোজ্য নয়</option><option value="1">১ম পত্র</option><option value="2">২য় পত্র</option></select></div>
+          <div data-sec="notes"><label>নোটের ধরন</label><select id="noteKind"><option value="note">নোট</option><option value="technique">সহজ টেকনিক</option></select></div>
         </div>
-        <label>সঠিক উত্তর (ফলাফল ঘোষণার আগ পর্যন্ত কেউ দেখবে না)</label>
-        <select id="correct"><option value="0">অপশন ১</option><option value="1">অপশন ২</option><option value="2">অপশন ৩</option><option value="3">অপশন ৪</option></select>
         <div class="row">
-          <div><label>পুরস্কার (যেমন: মোবাইল রিচার্জ ১০০ টাকা)</label><input id="prize"></div>
-          <div><label>ফলাফল কখন (যেমন: আগামীকাল সকাল ১০টায়)</label><input id="resultInfo"></div>
+          <div><label>অ্যাক্সেস</label><select id="access"><option value="free">ফ্রি</option><option value="paid">পেইড</option></select></div>
         </div>
-        <label><input type="checkbox" id="active" checked> চালু (এখন অংশগ্রহণ নেওয়া হবে)</label>
-        <button class="btn" type="submit">সংরক্ষণ করুন</button>
+        <div id="priceBox" hidden><label>দাম (টাকা)</label><input id="price" type="number" min="0"></div>
+        <label>ফাইল বা ভিডিওর লিংক (Drive, YouTube ইত্যাদি)</label><input id="url" type="url" required>
+        <label>সংক্ষিপ্ত বিবরণ (প্রশ্ন ব্যাংকে উত্তর বা বিবরণ)</label><textarea id="desc" rows="3"></textarea>
+        <button class="btn" type="submit" id="saveBtn">সংরক্ষণ করুন</button>
         <button class="btn alt" type="button" id="cancelEdit" hidden>এডিট বাতিল</button>
       </form>
     </section>
 
     <section id="tab-list" class="card" hidden>
-      <h2>কুইজ তালিকা</h2>
-      <select id="lf"><option value="">সব ক্যাটাগরি</option><option value="daily">দৈনিক</option><option value="weekly">সাপ্তাহিক</option><option value="monthly">মাসিক</option><option value="other">অন্যান্য</option></select>
+      <h2>কনটেন্ট তালিকা</h2>
       <div id="list"><p class="mut">লোড হচ্ছে…</p></div>
     </section>
 
-    <section id="tab-ent" hidden>
+    <section id="tab-req" class="card" hidden>
+      <h2>পেইড অনুরোধ</h2>
+      <div id="reqs"><p class="mut">লোড হচ্ছে…</p></div>
+    </section>
+    <section id="tab-course" hidden>
       <div class="card">
-        <h2>অংশগ্রহণকারী ও ড্র</h2>
-        <label>কুইজ বেছে নিন</label>
-        <select id="eq"></select>
-        <button class="btn" id="loadEnt">অংশগ্রহণকারী দেখুন</button>
+        <h2 id="cTitle">নতুন কোর্স যোগ করুন</h2>
+        <form id="cf">
+          <div class="row">
+            <div><label>কোর্সের ধরন</label><select id="c_kind"><option value="academic">ক্লাসভিত্তিক কোর্স</option><option value="freelancing">ফ্রিল্যান্সিং কোর্স</option></select></div>
+            <div data-ck="freelancing"><label>দক্ষতা</label><select id="c_skill"><option value="graphic">গ্রাফিক ডিজাইন</option><option value="web">ওয়েব ডিজাইন</option><option value="app">অ্যাপ বানানো</option><option value="marketing">ডিজিটাল মার্কেটিং</option><option value="video">ভিডিও এডিটিং</option><option value="earnsite">ওয়েবসাইট বানিয়ে আয়</option></select></div>
+          </div>
+          <label>কোর্সের নাম (যেমন: বাংলা, ৩ বিষয় প্যাকেজ, সব বিষয়)</label><input id="c_name" required>
+          <div class="row">
+            <div data-ck="academic"><label>ক্লাস</label><select id="c_class"><option>৫</option><option>৬</option><option>৭</option><option>৮</option></select></div>
+            <div><label>দাম (টাকা)</label><input id="c_price" type="number" min="0" required></div>
+          </div>
+          <div data-ck="academic">
+            <label>কোন কোন বিষয় থাকবে</label>
+            <div><label class="chk"><input type="checkbox" id="c_all"> <b>সব বিষয়</b></label></div>
+            <div id="c_subs"></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="c_featured"> <b>সেরা কোর্স হিসেবে চিহ্নিত করুন (তালিকায় সবার আগে সোনালি দাগে দেখাবে)</b></label>
+          <label>বিবরণ</label><textarea id="c_desc" rows="2"></textarea>
+          <label>রুটিন (লেখা আকারে)</label><textarea id="c_routine" rows="4" placeholder="শনি: বাংলা, রাত ৮টা&#10;সোম: গণিত, রাত ৮টা"></textarea>
+          <label>রুটিনের ছবির লিংক (থাকলে)</label><input id="c_routineImg" type="url">
+          <label>কভার ছবির লিংক (থাকলে)</label><input id="c_cover" type="url">
+          <label>কোর্সের গোপন লিংক (গ্রুপ, প্লেলিস্ট, ড্রাইভ বা লাইভ ক্লাসের লিংক): টাকা অনুমোদনের পর শুধু ভর্তি হওয়া ইউজার দেখবে</label>
+          <input id="c_url" type="url" required>
+          <button class="btn" type="submit">সংরক্ষণ করুন</button>
+          <button class="btn alt" type="button" id="cCancel" hidden>এডিট বাতিল</button>
+        </form>
       </div>
-      <div class="card" id="entBox" hidden>
-        <div id="entSum" class="mut"></div>
-        <div class="tblw"><table id="entTbl"></table></div>
-        <button class="btn alt" id="csvBtn">CSV ডাউনলোড</button>
-      </div>
-      <div class="card" id="addBox" hidden>
-        <h2>ফেসবুকের অংশগ্রহণকারী যোগ করুন</h2>
-        <p class="mut">পেজের কমেন্টে যারা উত্তর দিয়েছে, তাদের এখানে যোগ করুন। প্রতি লাইনে একজন: <b>নাম, নম্বর, উত্তর (১ থেকে ৪)</b>। যেমন:<br>রহিম উদ্দিন, 01712345678, 2<br>ফাতেমা, ০১৮১২৩৪৫৬৭৮, ১<br>নম্বর না থাকলে শুধু নাম আর উত্তর: করিম, 3<br>উত্তরের নম্বরের বদলে অপশনের লেখাও চলবে: করিম, সূরা আত তাওবাহ</p>
-        <textarea id="addTxt" rows="7" placeholder="রহিম উদ্দিন, 01712345678, 2"></textarea>
-        <button class="btn" id="addBtn">যোগ করুন</button>
-        <div id="addRes" class="mut" style="margin-top:8px"></div>
-      </div>
-      <div class="card" id="drawBox" hidden>
-        <h2>বিজয়ী ড্র</h2>
-        <p class="mut" id="drawNote"></p>
-        <div class="row"><div><label>কতজন বিজয়ী</label><input id="drawN" type="number" min="1" value="1"></div></div>
-        <button class="btn" id="drawBtn">ড্র করুন</button>
-        <div id="roll"></div>
-        <div id="drawRes"></div>
-        <button class="btn ok" id="pubBtn" hidden>বিজয়ী ঘোষণা করুন (সাইটে প্রকাশ হবে)</button>
-        <div id="pubDone" class="mut"></div>
-      </div>
+      <div class="card"><h2>কোর্সের তালিকা</h2><div id="cList"><p class="mut">লোড হচ্ছে…</p></div></div>
     </section>
 
-    <section id="tab-win" class="card" hidden>
-      <h2>বিজয়ীদের তালিকা</h2>
-      <div id="wlist"><p class="mut">লোড হচ্ছে…</p></div>
+    <section id="tab-ads" class="card" hidden>
+      <h2>বিজ্ঞাপন</h2>
+      <p class="mut">নিজের ব্যানার ছবি বা Adsterra-র কোড বসান। ছোটদের সাইটে পপআন্ডার ও সোশ্যাল বার না রেখে শুধু ব্যানার রাখা ভালো। বিজ্ঞাপন শুধু ফ্রি পাবলিক পেজে দেখায়।</p>
+      <div id="adForms"></div>
     </section>
 
     <section id="tab-set" class="card" hidden>
       <h2>সাইট সেটিংস</h2>
       <label>সাইটের নাম</label><input id="s_siteName">
       <label>নোটিশ বার (ফাঁকা রাখলে দেখাবে না)</label><input id="s_notice">
-      <label>ফেসবুক পেজের লিংক ("পেজ ফলো করুন" বোতাম)</label><input id="s_pageUrl" type="url">
+      <div class="row">
+        <div><label>বিকাশ নম্বর</label><input id="s_bkash"></div>
+        <div><label>নগদ নম্বর</label><input id="s_nagad"></div>
+      </div>
       <label>হোয়াটসঅ্যাপ নম্বর বা লিংক</label><input id="s_whatsapp">
-      <label>উপরের ব্যানার ছবির লিংক (কভার)</label><input id="s_heroImg" type="url">
-      <label>ব্যানারে ক্লিক করলে যে লিংকে যাবে</label><input id="s_heroLink" type="url">
-      <label>নিয়মাবলি (সাইটে দেখাবে)</label><textarea id="s_rules" rows="5"></textarea>
+      <label>ফেসবুক পেজের লিংক</label><input id="s_facebook" type="url">
+      <label>ইউটিউব চ্যানেলের লিংক</label><input id="s_youtube" type="url">
+      <label>ফ্রি ফাইল খোলার আগে অপেক্ষা (সেকেন্ড)। ০ দিলে সরাসরি খুলবে, ফাঁকা রাখলে ১০ সেকেন্ড</label><input id="s_gateSeconds" type="number" min="0" max="30">
       <button class="btn" id="saveSet">সংরক্ষণ করুন</button>
     </section>
-
   </main>
 </div>
 <div id="msg" hidden></div>
@@ -157,7 +165,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,query,where,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== Firebase কনফিগ (সবার পাঠশালার প্রজেক্টেই চলবে) ======
+// ====== এখানে নিজের Firebase কনফিগ বসান ======
 const firebaseConfig = {
   apiKey: "AIzaSyAXEM0bVIGQ9PGWBRX1dCupCVjcEpQXwNg",
   authDomain: "sobarpathshala-b080a.firebaseapp.com",
@@ -166,43 +174,19 @@ const firebaseConfig = {
   messagingSenderId: "133222846688",
   appId: "1:133222846688:web:d98f954be222967e4f0085"
 };
-// ============================================================
+// ==============================================
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const CN = {daily:"দৈনিক", weekly:"সাপ্তাহিক", monthly:"মাসিক", other:"অন্যান্য"};
-let quizzes = {}, editId = null;
-let curQuiz = null, curCorrect = null, curEntries = [], drawn = [];
-function toast(t){const m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,3000)}
-const tm = t => { try{ return t && t.toDate ? t.toDate().toLocaleString("bn-BD") : ""; }catch(e){ return ""; } };
-const mask = p => p ? p.slice(0,3) + "****" + p.slice(-3) : "";
-const BNUM = "০১২৩৪৫৬৭৮৯";
-const toEn = s => String(s).replace(/[০-৯]/g, d => BNUM.indexOf(d));
-function parseLine(l, opts){
-  l = toEn(l).trim(); if(!l) return null;
-  const pm = l.match(/(?:\+?88)?(01\d{9})/), phone = pm ? pm[1] : "";
-  const rest = pm ? l.replace(pm[0], " ") : l;
-  let choice = -1, cut = -1;
-  // ১) লাইনের শেষে অপশনের লেখা থাকলে (যেমন: "রহিম, সূরা আত তাওবাহ")
-  (opts || []).forEach((o, i) => {
-    const words = toEn(String(o)).trim().split(/\s+/).filter(Boolean).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    if(!words.length) return;
-    const m = rest.match(new RegExp("(?:^|[\\s,;:|-])" + words.join("\\s*") + "\\s*$"));
-    if(m && (cut < 0 || m.index < cut)){ choice = i; cut = m.index; }
-  });
-  // ২) নাহলে শেষে উত্তরের নম্বর (১–৪)
-  if(choice < 0){
-    const am = rest.match(/(?:^|[\s,;:|-])([1-4])\s*$/);
-    if(!am) return {err:"শেষে অপশনের লেখা বা উত্তরের নম্বর (১–৪) নেই"};
-    choice = Number(am[1]) - 1; cut = am.index;
-  }
-  const name = rest.slice(0, cut).replace(/[,;|]+/g, " ").replace(/\s+/g, " ").trim();
-  if(name.length < 2) return {err:"নাম নেই"};
-  return {name, phone, choice};
-}
+const L = {note:"নোট",video:"ভিডিও",course:"কোর্স",creative:"সৃজনশীল",short:"সংক্ষিপ্ত",mcq:"এমসিকিউ",none:"",general:"সাধারণ",important:"গুরুত্বপূর্ণ",scholarship:"বৃত্তি"};
+const SUBJECTS = ["বাংলা","ইংরেজি","গণিত","বিজ্ঞান","বাংলাদেশ ও বিশ্বপরিচয়","ধর্ম ও নৈতিক শিক্ষা","আইসিটি","অন্যান্য"];
+$("subject").innerHTML = SUBJECTS.map(s => `<option>${s}</option>`).join("");
+
+let editId = null, items = {}, reqs = {};
+function toast(t){const m=$("msg");m.textContent=t;m.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>m.hidden=true,2600)}
 
 // ---------- লগইন ----------
 $("loginBtn").onclick = async () => {
@@ -212,196 +196,229 @@ $("loginBtn").onclick = async () => {
 };
 $("out").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  if(!u){ $("login").hidden = false; $("app").hidden = true; return; }
-  const a = await getDoc(doc(db,"admins",u.uid)).catch(() => null);
-  if(!a || !a.exists()){ await signOut(auth); $("loginErr").textContent = "এই অ্যাকাউন্ট অ্যাডমিন নয়।"; return; }
-  $("login").hidden = true; $("app").hidden = false;
-  await loadQuizzes(); loadWinners(); loadSettings();
+  if(!u){ $("login").hidden=false; $("app").hidden=true; return; }
+  const a = await getDoc(doc(db,"admins",u.uid)).catch(()=>null);
+  if(!a || !a.exists()){
+    await signOut(auth);
+    $("loginErr").textContent = "এই অ্যাকাউন্ট অ্যাডমিন নয়।";
+    return;
+  }
+  $("login").hidden=true; $("app").hidden=false;
+  loadList(); loadReqs(); loadAds(); loadSettings(); loadCourses();
 });
 
 // ---------- ট্যাব ----------
-const TABS = ["add","list","ent","win","set"];
-document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-function showTab(t){
-  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x.dataset.tab === t));
-  TABS.forEach(k => $("tab-" + k).hidden = (k !== t));
-}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x===b));
+  ["add","list","req","course","ads","set"].forEach(t => $("tab-"+t).hidden = (t !== b.dataset.tab));
+});
+function showTab(t){ document.querySelector(`nav button[data-tab="${t}"]`).click(); }
 
-// ---------- কুইজ যোগ/এডিট ----------
+// ---------- ফর্ম ----------
+const REL = {important:["format","exam"], scholarship:["format"], suggestion:["exam"], animation:["paper"], qbank:["format","paper"], notes:["noteKind"], design:[]};
+const SEC = {important:"গুরুত্বপূর্ণ প্রশ্ন", scholarship:"বৃত্তি", suggestion:"সাজেশন", animation:"অ্যানিমেশন", qbank:"প্রশ্ন ব্যাংক", notes:"নোট ও টেকনিক", design:"প্রশ্নপত্র ডিজাইন"};
+const NM = {mcq:"এমসিকিউ", creative:"সৃজনশীল", short:"সংক্ষিপ্ত", scholarship:"বৃত্তি পরীক্ষা", annual:"বার্ষিক", halfyearly:"অর্ধবার্ষিক", "1":"১ম পত্র", "2":"২য় পত্র", note:"নোট", technique:"সহজ টেকনিক",
+  graphic:"গ্রাফিক ডিজাইন", web:"ওয়েব ডিজাইন", app:"অ্যাপ বানানো", marketing:"ডিজিটাল মার্কেটিং", video:"ভিডিও এডিটিং", earnsite:"ওয়েবসাইট বানিয়ে আয়"};
+const secOf = c => c.section || (c.purpose === "scholarship" ? "scholarship" : c.purpose === "important" ? "important" : "notes");
+function syncSec(){
+  const s = $("section").value;
+  document.querySelectorAll("#f [data-sec]").forEach(el => el.hidden = !el.dataset.sec.split(" ").includes(s));
+}
+const setSel = (id, val) => { const el = $(id); el.value = val; if(el.selectedIndex < 0) el.selectedIndex = 0; };
+$("section").onchange = syncSec;
+$("access").onchange = () => $("priceBox").hidden = $("access").value !== "paid";
 function resetForm(){
-  editId = null; $("f").reset(); $("active").checked = true;
-  $("formTitle").textContent = "নতুন কুইজ যোগ করুন"; $("cancelEdit").hidden = true;
+  editId = null; $("f").reset(); $("priceBox").hidden = true; syncSec();
+  $("formTitle").textContent = "নতুন কনটেন্ট যোগ করুন"; $("cancelEdit").hidden = true;
 }
 $("cancelEdit").onclick = resetForm;
+syncSec();
+
 $("f").onsubmit = async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
-  const opts = [v("o1"), v("o2"), v("o3"), v("o4")];
-  if(opts.some(x => !x)){ toast("চারটা অপশনই লিখুন"); return; }
-  const data = {title:v("title"), category:v("cat"), question:v("question"), options:opts, prize:v("prize"),
-    resultInfo:v("resultInfo"), winnersCount:Number(v("wc")) || 1, active:$("active").checked, updatedAt:serverTimestamp()};
-  try{
+  const sec = v("section"), paid = v("access") === "paid";
+  const data = {
+    section:sec, title:v("title"), classNo:v("classNo"), subject:v("subject"), access:v("access"),
+    price: paid ? Number(v("price")||0) : 0, desc:v("desc"),
+    fileUrl: paid ? "" : v("url"),           // পেইড হলে লিংক পাবলিক ডকুমেন্টে যায় না
+    updatedAt: serverTimestamp()
+  };
+  ["format","exam","paper","noteKind"].forEach(k => data[k] = REL[sec].includes(k) ? v(k) : "");
+  try {
     let id = editId;
-    if(id) await setDoc(doc(db,"rq_quizzes",id), data, {merge:true});
-    else id = (await addDoc(collection(db,"rq_quizzes"), {...data, resulted:false, createdAt:serverTimestamp()})).id;
-    await setDoc(doc(db,"rq_answers",id), {correct:Number(v("correct"))});
-    toast("কুইজ সংরক্ষণ হয়েছে"); resetForm(); await loadQuizzes(); showTab("list");
-  }catch(err){ toast("ব্যর্থ: " + err.code); }
+    if(id){ await setDoc(doc(db,"contents",id), data, {merge:true}); }
+    else { id = (await addDoc(collection(db,"contents"), {...data, createdAt:serverTimestamp()})).id; }
+    if(paid) await setDoc(doc(db,"paid_files",id), {url:v("url")});
+    else await deleteDoc(doc(db,"paid_files",id));
+    toast("সংরক্ষণ হয়েছে"); resetForm(); loadList();
+  } catch(err){ toast("সংরক্ষণ হয়নি: " + err.code); }
 };
 
-// ---------- কুইজ তালিকা ----------
-async function loadQuizzes(){
-  const snap = await getDocs(query(collection(db,"rq_quizzes"), orderBy("createdAt","desc")));
-  quizzes = {}; snap.forEach(d => quizzes[d.id] = d.data());
-  renderList();
-  $("eq").innerHTML = Object.keys(quizzes).map(id => `<option value="${id}">${esc(quizzes[id].title)} (${CN[quizzes[id].category] || ""})</option>`).join("") || `<option value="">কোনো কুইজ নেই</option>`;
+// ---------- তালিকা ----------
+function bloggerHtml(c){
+  const link = c.access !== "paid" && c.fileUrl ? `<p><a href="${esc(c.fileUrl)}" target="_blank" rel="noopener">ফাইল খুলুন</a></p>\n` : "";
+  return `<h2>${esc(c.title)}</h2>\n<p><b>ক্লাস:</b> ${esc(c.classNo)} · <b>বিষয়:</b> ${esc(c.subject)} · <b>বিভাগ:</b> ${SEC[secOf(c)] || ""}</p>\n<p>${esc(c.desc || "")}</p>\n${link}<p><a href="https://sobarpathshala.blogspot.com/#${secOf(c)}">সবার পাঠশালায় আরও দেখুন</a></p>`;
 }
-function renderList(){
-  const f = $("lf").value;
-  const ids = Object.keys(quizzes).filter(id => !f || quizzes[id].category === f);
+async function loadList(){
+  const snap = await getDocs(query(collection(db,"contents"), orderBy("createdAt","desc")));
+  items = {}; snap.forEach(d => items[d.id] = d.data());
+  const ids = Object.keys(items);
   $("list").innerHTML = ids.length ? ids.map(id => {
-    const q = quizzes[id];
-    const st = q.resulted ? `<span class="tag res">ফলাফল প্রকাশিত</span>` : q.active ? `<span class="tag on">চালু</span>` : `<span class="tag off">বন্ধ</span>`;
-    return `<div class="item"><div><div>${esc(q.title)}</div><div class="mut"><span class="tag">${CN[q.category] || ""}</span>${st}${esc((q.question || "").slice(0,60))}</div></div>
-      <div>${q.resulted ? "" : `<button class="btn alt sm" data-tg="${id}">${q.active ? "বন্ধ করুন" : "চালু করুন"}</button> `}
-      <button class="btn alt sm" data-en="${id}">অংশগ্রহণকারী</button> <button class="btn alt sm" data-ed="${id}">এডিট</button> <button class="btn red sm" data-dl="${id}">ডিলিট</button></div></div>`;
-  }).join("") : `<p class="mut">কোনো কুইজ নেই। "কুইজ যোগ" থেকে প্রথমটা দিন।</p>`;
+    const c = items[id], sc = secOf(c);
+    const ex = (REL[sc] || []).map(k => c[k] && c[k] !== "none" ? `<span class="tag">${NM[c[k]] || esc(c[k])}</span>` : "").join("");
+    return `<div class="item"><div>
+      <div>${esc(c.title)}</div>
+      <div class="mut"><span class="tag">${SEC[sc] || ""}</span><span class="tag ${c.access==="paid"?"paid":""}">${c.access==="paid"?"পেইড ৳"+esc(c.price):"ফ্রি"}</span>
+      <span class="tag">ক্লাস ${esc(c.classNo)}</span><span class="tag">${esc(c.subject)}</span>${ex}</div></div>
+      <div><button class="btn alt sm" data-bp="${id}">ব্লগারের জন্য কপি</button> <button class="btn alt sm" data-edit="${id}">এডিট</button> <button class="btn red sm" data-del="${id}">ডিলিট</button></div></div>`;
+  }).join("") : `<p class="mut">এখনো কোনো কনটেন্ট নেই। "কনটেন্ট যোগ" থেকে প্রথমটা যোগ করুন।</p>`;
 }
-$("lf").onchange = renderList;
 $("list").onclick = async e => {
-  const d = e.target.dataset;
-  try{
-    if(d.tg){ await updateDoc(doc(db,"rq_quizzes",d.tg), {active: !quizzes[d.tg].active}); toast("আপডেট হয়েছে"); await loadQuizzes(); }
-    if(d.en){ $("eq").value = d.en; showTab("ent"); loadEntries(); }
-    if(d.ed){
-      const q = quizzes[d.ed]; editId = d.ed;
-      $("title").value = q.title; $("cat").value = q.category; $("wc").value = q.winnersCount || 1; $("question").value = q.question;
-      [0,1,2,3].forEach(i => $("o" + (i+1)).value = (q.options || [])[i] || "");
-      $("prize").value = q.prize || ""; $("resultInfo").value = q.resultInfo || ""; $("active").checked = !!q.active;
-      const a = await getDoc(doc(db,"rq_answers",d.ed)); $("correct").value = a.exists() ? a.data().correct : 0;
-      $("formTitle").textContent = "কুইজ এডিট করুন"; $("cancelEdit").hidden = false; showTab("add");
-    }
-    if(d.dl && confirm("এই কুইজ মুছে ফেলবেন? (অংশগ্রহণের তথ্য থেকে যাবে)")){
-      await deleteDoc(doc(db,"rq_quizzes",d.dl)); await deleteDoc(doc(db,"rq_answers",d.dl)); toast("মুছে ফেলা হয়েছে"); await loadQuizzes();
-    }
-  }catch(err){ toast("ব্যর্থ: " + err.code); }
+  const ed = e.target.dataset.edit, del = e.target.dataset.del, bp = e.target.dataset.bp;
+  if(bp){
+    const text = bloggerHtml(items[bp]);
+    try{ await navigator.clipboard.writeText(text); toast("কপি হয়েছে। ব্লগারের নতুন পোস্টে HTML view-এ পেস্ট করুন"); }
+    catch(err){ prompt("এই কোড কপি করুন:", text); }
+  }
+  if(ed){
+    const c = items[ed]; editId = ed;
+    setSel("section", secOf(c));
+    ["title","classNo","subject","price","desc"].forEach(k => $(k).value = c[k] ?? "");
+    ["format","exam","paper","noteKind"].forEach(k => setSel(k, c[k] && c[k] !== "none" ? c[k] : $(k).options[0].value));
+    $("access").value = c.access; syncSec();
+    $("priceBox").hidden = c.access !== "paid";
+    let url = c.fileUrl || "";
+    if(c.access === "paid"){ const p = await getDoc(doc(db,"paid_files",ed)); url = p.exists() ? p.data().url : ""; }
+    $("url").value = url;
+    $("formTitle").textContent = "কনটেন্ট এডিট করুন"; $("cancelEdit").hidden = false; showTab("add");
+  }
+  if(del && confirm("এই কনটেন্ট মুছে ফেলবেন?")){
+    await deleteDoc(doc(db,"contents",del)); await deleteDoc(doc(db,"paid_files",del));
+    toast("মুছে ফেলা হয়েছে"); loadList();
+  }
 };
 
-// ---------- অংশগ্রহণকারী ----------
-$("loadEnt").onclick = loadEntries;
-async function loadEntries(){
-  const id = $("eq").value; if(!id) return;
-  curQuiz = {id, ...quizzes[id]}; drawn = [];
-  const a = await getDoc(doc(db,"rq_answers",id)); curCorrect = a.exists() ? a.data().correct : null;
-  const snap = await getDocs(query(collection(db,"rq_entries"), where("quizId","==",id)));
-  curEntries = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((x,y) => (x.createdAt?.toDate?.() ?? 0) - (y.createdAt?.toDate?.() ?? 0));
-  const good = curEntries.filter(x => x.choice === curCorrect);
-  $("entBox").hidden = false; $("drawBox").hidden = false; $("addBox").hidden = !!curQuiz.resulted;
-  $("entSum").textContent = `মোট অংশগ্রহণ: ${curEntries.length} জন · সঠিক উত্তর: ${good.length} জন` + (curCorrect === null ? " (সঠিক উত্তর সেট করা নেই)" : "");
-  $("entTbl").innerHTML = `<tr><th>#</th><th>নাম</th><th>ফোন</th><th>উত্তর</th><th>সঠিক?</th><th>উৎস</th><th>সময়</th><th></th></tr>` +
-    curEntries.map((x,i) => `<tr class="${x.choice === curCorrect ? "right" : ""}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.phone || "—")}</td><td>${esc((curQuiz.options || [])[x.choice] ?? "")}</td><td>${x.choice === curCorrect ? "✔" : "✘"}</td><td>${x.source === "facebook" ? "ফেসবুক" : "ওয়েবসাইট"}</td><td>${tm(x.createdAt)}</td><td><button class="btn red sm" data-de="${x.id}">✕</button></td></tr>`).join("");
-  $("drawN").value = curQuiz.winnersCount || 1;
-  $("roll").textContent = ""; $("drawRes").innerHTML = ""; $("pubBtn").hidden = true;
-  $("drawNote").textContent = `ড্র হবে শুধু সঠিক উত্তরদাতাদের (${good.length} জন) মধ্য থেকে, সম্পূর্ণ র‍্যান্ডমভাবে।`;
-  if(curQuiz.resulted){
-    $("drawBtn").hidden = true;
-    const w = await getDocs(query(collection(db,"rq_winners"), where("quizId","==",id)));
-    $("pubDone").textContent = "এই কুইজের ফলাফল আগেই প্রকাশিত। বিজয়ী: " + (w.docs.map(d => d.data().name + " (" + d.data().phoneMasked + ")").join(", ") || "—");
-  }else{ $("drawBtn").hidden = false; $("pubDone").textContent = ""; }
+// ---------- পেইড অনুরোধ ----------
+async function loadReqs(){
+  const snap = await getDocs(query(collection(db,"payment_requests"), where("status","==","pending")));
+  reqs = {}; snap.forEach(d => reqs[d.id] = d.data());
+  const ids = Object.keys(reqs);
+  $("reqCount").textContent = ids.length ? `(${ids.length})` : "";
+  $("reqs").innerHTML = ids.length ? ids.map(id => {
+    const r = reqs[id];
+    return `<div class="item"><div>
+      <div>${esc(r.contentTitle)}</div>
+      <div class="mut">${esc(r.name)} · ${esc(r.phone)} · ${esc(r.method)} · Trx: <b>${esc(r.trxId)}</b></div></div>
+      <div><button class="btn sm" data-ok="${id}">অনুমোদন</button> <button class="btn red sm" data-no="${id}">বাতিল</button></div></div>`;
+  }).join("") : `<p class="mut">কোনো নতুন অনুরোধ নেই।</p>`;
 }
-$("csvBtn").onclick = () => {
-  const rows = [["নাম","ফোন","উত্তর","সঠিক","উৎস","সময়"], ...curEntries.map(x => [x.name, x.phone || "", (curQuiz.options || [])[x.choice] ?? "", x.choice === curCorrect ? "হ্যাঁ" : "না", x.source === "facebook" ? "ফেসবুক" : "ওয়েবসাইট", tm(x.createdAt)])];
-  const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
-  a.download = "entries-" + curQuiz.id + ".csv"; a.click();
-};
-
-// ---------- ফেসবুকের অংশগ্রহণকারী যোগ / মোছা ----------
-$("addBtn").onclick = async () => {
-  if(!curQuiz) return;
-  const lines = $("addTxt").value.split("\n").map(s => s.trim()).filter(Boolean);
-  if(!lines.length){ toast("আগে তালিকা লিখুন"); return; }
-  $("addBtn").disabled = true;
-  let ok = 0, dup = 0, i = 0; const bad = [], seen = new Set();
+$("reqs").onclick = async e => {
+  const ok = e.target.dataset.ok, no = e.target.dataset.no;
   try{
-    for(const l of lines){
-      const p = parseLine(l, curQuiz.options);
-      if(!p || p.err){ bad.push(l + " (" + (p ? p.err : "ভুল") + ")"); continue; }
-      let id;
-      if(p.phone){
-        id = curQuiz.id + "_" + p.phone;
-        if(seen.has(id)){ dup++; continue; } seen.add(id);
-        const ex = await getDoc(doc(db,"rq_entries",id)); if(ex.exists()){ dup++; continue; }
-      }else id = curQuiz.id + "_fb" + Date.now() + "_" + (i++);
-      await setDoc(doc(db,"rq_entries",id), {quizId:curQuiz.id, name:p.name, phone:p.phone, choice:p.choice, source:"facebook", createdAt:serverTimestamp()});
-      ok++;
+    if(ok){
+      const r = reqs[ok];
+      await setDoc(doc(db,"purchases",`${r.uid}_${r.contentId}`), {uid:r.uid, contentId:r.contentId, approvedAt:serverTimestamp()});
+      await updateDoc(doc(db,"payment_requests",ok), {status:"approved"});
+      toast("অনুমোদন হয়েছে");
     }
-  }catch(err){ toast("ব্যর্থ: " + err.code); }
-  $("addRes").innerHTML = `যোগ হয়েছে: <b>${ok}</b> জন · আগেই ছিল: ${dup} জন` + (bad.length ? `<br>বাদ পড়েছে (ফরম্যাট ভুল):<br>` + bad.map(esc).join("<br>") : "");
-  if(ok) $("addTxt").value = "";
-  $("addBtn").disabled = false;
-  if(ok) await loadEntries();
-};
-$("entTbl").onclick = async e => {
-  const id = e.target.dataset.de;
-  if(id && confirm("এই অংশগ্রহণকারীকে মুছবেন?")){ await deleteDoc(doc(db,"rq_entries",id)); toast("মুছে ফেলা হয়েছে"); loadEntries(); }
-};
-
-// ---------- ড্র ----------
-function rnd(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
-$("drawBtn").onclick = () => {
-  const pool = curEntries.filter(x => x.choice === curCorrect);
-  const n = Math.min(Number($("drawN").value) || 1, pool.length);
-  if(!pool.length){ toast("সঠিক উত্তরদাতা কেউ নেই"); return; }
-  const arr = pool.slice();
-  for(let i = arr.length - 1; i > 0; i--){ const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-  drawn = arr.slice(0, n);
-  $("drawBtn").disabled = true; $("pubBtn").hidden = true; $("drawRes").innerHTML = "";
-  let k = 0; const t = setInterval(() => { $("roll").textContent = pool[rnd(pool.length)].name; k++; }, 70);
-  setTimeout(() => {
-    clearInterval(t); $("roll").textContent = "বিজয়ী নির্বাচিত!";
-    $("drawRes").innerHTML = drawn.map((w,i) => `<div class="win">${i+1}. <b>${esc(w.name)}</b> — ${esc(w.phone)}</div>`).join("");
-    $("pubBtn").hidden = false; $("drawBtn").disabled = false; $("drawBtn").textContent = "আবার ড্র করুন";
-  }, 2400);
-};
-$("pubBtn").onclick = async () => {
-  if(!drawn.length || !confirm("এই বিজয়ীদের ঘোষণা করবেন? ঘোষণার পর সাইটে প্রকাশ হবে আর কুইজ বন্ধ হয়ে যাবে।")) return;
-  try{
-    for(const w of drawn){
-      await addDoc(collection(db,"rq_winners"), {quizId:curQuiz.id, quizTitle:curQuiz.title, category:curQuiz.category,
-        name:w.name, phoneMasked:mask(w.phone), prize:curQuiz.prize || "", drawnAt:serverTimestamp()});
-    }
-    await updateDoc(doc(db,"rq_quizzes",curQuiz.id), {resulted:true, active:false, correctIndex:curCorrect});
-    toast("বিজয়ী ঘোষণা হয়েছে"); $("pubBtn").hidden = true; $("drawBtn").hidden = true;
-    $("pubDone").textContent = "প্রকাশিত। বিজয়ীর পুরো নম্বর আপনার এখানে আছে, সাইটে শুধু আংশিক দেখাবে।";
-    await loadQuizzes(); loadWinners();
+    if(no){ await updateDoc(doc(db,"payment_requests",no), {status:"rejected"}); toast("বাতিল করা হয়েছে"); }
+    if(ok||no) loadReqs();
   }catch(err){ toast("ব্যর্থ: " + err.code); }
 };
 
-// ---------- বিজয়ী তালিকা ----------
-async function loadWinners(){
-  const snap = await getDocs(query(collection(db,"rq_winners"), orderBy("drawnAt","desc")));
-  const rows = snap.docs.map(d => ({id:d.id, ...d.data()}));
-  $("wlist").innerHTML = rows.length ? rows.map(w => `<div class="item"><div><div>${esc(w.name)} <span class="mut">${esc(w.phoneMasked)}</span></div>
-    <div class="mut"><span class="tag">${CN[w.category] || ""}</span>${esc(w.quizTitle)} · ${tm(w.drawnAt)}${w.prize ? " · " + esc(w.prize) : ""}</div></div>
-    <button class="btn red sm" data-wd="${w.id}">মুছুন</button></div>`).join("") : `<p class="mut">এখনো কোনো বিজয়ী নেই।</p>`;
+// ---------- কোর্স ----------
+let cEdit = null, courses = {};
+$("c_subs").innerHTML = SUBJECTS.map(s => `<label class="chk"><input type="checkbox" value="${s}"> ${s}</label>`).join("");
+const cChecks = () => [...$("c_subs").querySelectorAll("input")];
+function syncKind(){ document.querySelectorAll("#cf [data-ck]").forEach(el => el.hidden = el.dataset.ck !== $("c_kind").value); }
+$("c_kind").onchange = syncKind;
+$("c_all").onchange = () => cChecks().forEach(i => { i.disabled = $("c_all").checked; if($("c_all").checked) i.checked = false; });
+function cReset(){ cEdit = null; $("cf").reset(); cChecks().forEach(i => i.disabled = false); syncKind(); $("cTitle").textContent = "নতুন কোর্স যোগ করুন"; $("cCancel").hidden = true; }
+$("cCancel").onclick = cReset;
+syncKind();
+$("cf").onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const fl = v("c_kind") === "freelancing";
+  const all = $("c_all").checked, subs = cChecks().filter(i => i.checked).map(i => i.value);
+  if(!fl && !all && !subs.length){ toast("কমপক্ষে একটা বিষয় বা 'সব বিষয়' বেছে নিন"); return; }
+  const data = {kind:v("c_kind"), skill: fl ? v("c_skill") : "", featured:$("c_featured").checked,
+    name:v("c_name"), classNo: fl ? "" : v("c_class"), allSubjects: fl ? false : all, subjects: fl ? [] : (all ? [] : subs), price:Number(v("c_price")||0),
+    desc:v("c_desc"), routine:v("c_routine"), routineImg:v("c_routineImg"), coverImg:v("c_cover"), updatedAt:serverTimestamp()};
+  try{
+    let id = cEdit;
+    if(id) await setDoc(doc(db,"courses",id), data, {merge:true});
+    else id = (await addDoc(collection(db,"courses"), {...data, createdAt:serverTimestamp()})).id;
+    await setDoc(doc(db,"paid_files",id), {url:v("c_url")});
+    toast("কোর্স সংরক্ষণ হয়েছে"); cReset(); loadCourses();
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+async function loadCourses(){
+  const snap = await getDocs(query(collection(db,"courses"), orderBy("createdAt","desc")));
+  courses = {}; snap.forEach(d => courses[d.id] = d.data());
+  const ids = Object.keys(courses);
+  $("cList").innerHTML = ids.length ? ids.map(id => { const c = courses[id], fl = c.kind === "freelancing"; return `<div class="item"><div>
+    <div>${c.featured ? "⭐ " : ""}${esc(c.name)}</div><div class="mut"><span class="tag paid">৳${esc(c.price)}</span>${fl ? `<span class="tag">ফ্রিল্যান্সিং</span><span class="tag">${NM[c.skill] || ""}</span>` : `<span class="tag">ক্লাস ${esc(c.classNo)}</span><span class="tag">${c.allSubjects ? "সব বিষয়" : esc((c.subjects||[]).join(", "))}</span>`}</div></div>
+    <div><button class="btn alt sm" data-cedit="${id}">এডিট</button> <button class="btn red sm" data-cdel="${id}">ডিলিট</button></div></div>`; }).join("")
+    : `<p class="mut">এখনো কোনো কোর্স নেই। উপরের ফর্ম থেকে প্রথমটা যোগ করুন।</p>`;
 }
-$("wlist").onclick = async e => {
-  const id = e.target.dataset.wd;
-  if(id && confirm("এই বিজয়ী তালিকা থেকে মুছবেন?")){ await deleteDoc(doc(db,"rq_winners",id)); toast("মুছে ফেলা হয়েছে"); loadWinners(); }
+$("cList").onclick = async e => {
+  const ed = e.target.dataset.cedit, del = e.target.dataset.cdel;
+  if(ed){
+    const c = courses[ed]; cEdit = ed;
+    $("c_kind").value = c.kind || "academic"; $("c_skill").value = c.skill || "graphic"; if($("c_skill").selectedIndex < 0) $("c_skill").selectedIndex = 0;
+    $("c_featured").checked = !!c.featured;
+    $("c_name").value = c.name; $("c_class").value = c.classNo || "৫"; $("c_price").value = c.price; $("c_desc").value = c.desc || "";
+    $("c_routine").value = c.routine || ""; $("c_routineImg").value = c.routineImg || ""; $("c_cover").value = c.coverImg || "";
+    $("c_all").checked = !!c.allSubjects;
+    cChecks().forEach(i => { i.disabled = !!c.allSubjects; i.checked = (c.subjects||[]).includes(i.value); });
+    syncKind();
+    const p = await getDoc(doc(db,"paid_files",ed)); $("c_url").value = p.exists() ? p.data().url : "";
+    $("cTitle").textContent = "কোর্স এডিট করুন"; $("cCancel").hidden = false;
+  }
+  if(del && confirm("এই কোর্স মুছে ফেলবেন?")){
+    await deleteDoc(doc(db,"courses",del)); await deleteDoc(doc(db,"paid_files",del)); toast("মুছে ফেলা হয়েছে"); loadCourses();
+  }
 };
 
-// ---------- সেটিংস ----------
-const SET = ["siteName","notice","pageUrl","whatsapp","heroImg","heroLink","rules"];
+// ---------- বিজ্ঞাপন ----------
+const SLOTS = [["top","উপরের ব্যানার (হেডারের নিচে)"],["mid","মাঝের ব্যানার (কনটেন্টের নিচে)"],["bottom","নিচের ব্যানার (ফুটারের আগে)"]];
+async function loadAds(){
+  const cur = {};
+  (await getDocs(collection(db,"ads"))).forEach(d => cur[d.id] = d.data());
+  $("adForms").innerHTML = SLOTS.map(([k,n]) => { const a = cur[k] || {}; return `
+    <div class="item" style="display:block">
+      <b>${n}</b>
+      <label><input type="checkbox" id="ad_${k}_on" style="width:auto" ${a.on?"checked":""}> চালু</label>
+      <label>ব্যানার ছবির লিংক</label><input id="ad_${k}_img" value="${esc(a.img||"")}">
+      <label>ব্যানারে ক্লিক করলে যে লিংকে যাবে</label><input id="ad_${k}_link" value="${esc(a.link||"")}">
+      <label>বিজ্ঞাপনের কোড (Adsterra ইত্যাদি)</label><textarea id="ad_${k}_code" rows="3">${esc(a.code||"")}</textarea>
+      <label>কোডের বিজ্ঞাপনের উচ্চতা (পিক্সেল): 320x50 হলে 60, 300x250 হলে 260</label><input id="ad_${k}_h" type="number" min="30" value="${esc(a.height||"")}">
+      <button class="btn sm" data-ad="${k}" style="margin-top:10px">সংরক্ষণ</button>
+    </div>`; }).join("");
+}
+$("adForms").onclick = async e => {
+  const k = e.target.dataset.ad; if(!k) return;
+  try{
+    await setDoc(doc(db,"ads",k), {
+      on: $(`ad_${k}_on`).checked, img: $(`ad_${k}_img`).value.trim(),
+      link: $(`ad_${k}_link`).value.trim(), code: $(`ad_${k}_code`).value.trim(), height: Number($(`ad_${k}_h`).value) || 0
+    });
+    toast("বিজ্ঞাপন সংরক্ষণ হয়েছে");
+  }catch(err){ toast("ব্যর্থ: " + err.code); }
+};
+
+// ---------- সাইট সেটিংস ----------
+const SET = ["siteName","notice","bkash","nagad","whatsapp","facebook","youtube","gateSeconds"];
 async function loadSettings(){
-  const s = await getDoc(doc(db,"rq_settings","site"));
+  const s = await getDoc(doc(db,"settings","site"));
   const d = s.exists() ? s.data() : {};
-  SET.forEach(k => $("s_" + k).value = d[k] || "");
+  SET.forEach(k => $("s_"+k).value = d[k] || "");
 }
 $("saveSet").onclick = async () => {
-  const d = {}; SET.forEach(k => d[k] = $("s_" + k).value.trim());
-  try{ await setDoc(doc(db,"rq_settings","site"), d, {merge:true}); toast("সেটিংস সংরক্ষণ হয়েছে"); }
+  const d = {}; SET.forEach(k => d[k] = $("s_"+k).value.trim());
+  try{ await setDoc(doc(db,"settings","site"), d, {merge:true}); toast("সেটিংস সংরক্ষণ হয়েছে"); }
   catch(err){ toast("ব্যর্থ: " + err.code); }
 };
 </script>
